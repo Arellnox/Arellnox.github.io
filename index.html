@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARELLNOX // Gameplay AI Programmer — Case Archive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#181A1D',
+            graphite: '#2A2D31',
+            slategrey: '#3F4247',
+            moonlight: '#BFC6D1',
+            cool: '#D6DBE1',
+            mist: '#F2F3F5',
+            forestgreen: '#0F1A14',
+            pinegreen: '#1E2D24',
+            mossgreen: '#2F3F2E',
+            deepsage: '#435B46',
+            eucalyptus: '#556B5E',
+            deepaubergine: '#1A141D',
+            aubergine: '#2B1E34',
+            mutedpurple: '#3D2F4A',
+            dustypurple: '#4C3D5A',
+            mauvegrey: '#6A5A74',
+          },
+          fontFamily: {
+            mono: ['"IBM Plex Mono"', 'monospace'],
+            sans: ['"Inter"', 'sans-serif'],
+            vhs: ['"VT323"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-charcoal: #181A1D;
+      --bg-forest: #0F1A14;
+      --card-graphite: #2A2D31;
+      --card-aubergine: #1A141D;
+      --border-slate: #3F4247;
+      --border-purple: #3D2F4A;
+      --text-mist: #F2F3F5;
+      --text-cool: #D6DBE1;
+      --text-moonlight: #BFC6D1;
+      --accent-eucalyptus: #556B5E;
+      --accent-sage: #435B46;
+      --accent-dusty: #4C3D5A;
+      --accent-mauve: #6A5A74;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-charcoal);
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(15, 26, 20, 0.85) 0%, transparent 50%),
+        radial-gradient(circle at 85% 85%, rgba(26, 20, 29, 0.75) 0%, transparent 55%),
+        linear-gradient(to bottom, #181A1D, #131617);
+      color: var(--text-mist);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle CRT / VHS Overlay Effects */
+    .crt-scanlines {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.28) 50%
+      ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.02),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.02)
+      );
+      background-size: 100% 3px, 6px 100%;
+    }
+
+    .crt-vignette {
+      background: radial-gradient(
+        circle at center,
+        transparent 58%,
+        rgba(10, 12, 13, 0.68) 100%
+      );
+    }
+
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-1%, 1%); }
+      40% { transform: translate(1%, -1%); }
+      60% { transform: translate(-1%, -1%); }
+      80% { transform: translate(1%, 1%); }
+    }
+
+    .vhs-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
+      animation: grainShift 0.45s steps(2) infinite;
+    }
+
+    /* Blinking REC dot */
+    @keyframes recPulse {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+    .rec-dot {
+      animation: recPulse 1.4s infinite;
+    }
+
+    /* Subtle chromatic text shadow on hover for VHS feel */
+    .vhs-glitch-hover:hover {
+      text-shadow: -1.5px 0 rgba(106, 90, 116, 0.85), 1.5px 0 rgba(85, 107, 94, 0.85);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #181A1D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3F4247;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #556B5E;
+    }
+
+    /* Grid background pattern */
+    .tactical-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(63, 66, 71, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(63, 66, 71, 0.16) 1px, transparent 1px);
+    }
+
+    /* Tab & Card transitions */
+    .case-card {
+      transition: transform 0.18s steps(3), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .case-card:hover {
+      transform: translateY(-2px);
+      border-color: #556B5E;
+      box-shadow: 0 8px 24px -6px rgba(15, 26, 20, 0.85), 0 0 0 1px rgba(85, 107, 94, 0.35);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-eucalyptus selection:text-mist">
+
+  <!-- Post-Processing Overlays (Toggleable) -->
+  <div id="crt-overlay" class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300">
+    <div class="absolute inset-0 crt-scanlines"></div>
+    <div class="absolute inset-0 vhs-grain"></div>
+    <div class="absolute inset-0 crt-vignette"></div>
+  </div>
+
+  <!-- Top Surveillance / VHS HUD Bar -->
+  <header class="sticky top-0 z-40 bg-charcoal/90 backdrop-blur-md border-b border-slategrey/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between text-xs font-mono">
+      <!-- Left: REC & Case ID -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <div class="flex items-center gap-2 px-2 py-0.5 rounded bg-forestgreen border border-deepsage/60">
+          <span class="w-2 h-2 rounded-full bg-red-500 rec-dot inline-block shadow-[0_0_6px_rgba(239,68,68,0.8)]"></span>
+          <span class="text-mist font-semibold tracking-wider">REC</span>
+        </div>
+        <span class="text-cool font-medium tracking-tight hidden xs:inline">[CASE_FILE: ARELLNOX]</span>
+        <span class="text-moonlight/60 hidden md:inline">// CH_01_PORTFOLIO</span>
+      </div>
+
+      <!-- Center: Live Surveillance Timestamp -->
+      <div class="hidden sm:flex items-center gap-2 text-moonlight">
+        <span class="text-eucalyptus">CAM-A</span>
+        <span id="hud-clock" class="tracking-widest text-cool">00:00:00</span>
+      </div>
+
+      <!-- Right: Navigation & CRT Filter Toggle -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <nav class="hidden md:flex items-center gap-4 text-moonlight">
+          <a href="#cases" class="hover:text-mist transition-colors">[01_CASES]</a>
+          <a href="#stack" class="hover:text-mist transition-colors">[02_SYSTEMS]</a>
+          <a href="#contact" class="hover:text-mist transition-colors">[03_SIGNAL]</a>
+        </nav>
+
+        <!-- Language Toggle -->
+        <button id="lang-toggle" class="px-2 py-1 rounded bg-graphite hover:bg-dustypurple/60 border border-slategrey text-cool transition-colors cursor-pointer" title="Switch Language">
+          EN/FR
+        </button>
+
+        <!-- CRT Filter Toggle -->
+        <button id="crt-toggle" class="px-2.5 py-1 rounded bg-forestgreen hover:bg-pinegreen border border-eucalyptus/70 text-mist flex items-center gap-1.5 transition-colors cursor-pointer" title="Toggle VHS/CRT Scanlines">
+          <span id="crt-dot" class="w-1.5 h-1.5 rounded-full bg-eucalyptus"></span>
+          <span>VHS: ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-16 tactical-grid">
+
+    <!-- HERO SECTION: TERMINAL DOSSIER -->
+    <section class="relative rounded-lg bg-gradient-to-br from-graphite/90 via-charcoal/95 to-deepaubergine/90 border border-slategrey p-6 sm:p-10 shadow-2xl overflow-hidden">
+      <!-- Subtle top decorative header inside card -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slategrey/60 font-mono text-xs text-moonlight">
+        <div class="flex items-center gap-2">
+          <span class="text-eucalyptus">▶</span>
+          <span>SUBJECT_IDENTIFICATION // PORTFOLIO_BUILD_v2.6</span>
+        </div>
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-forestgreen/90 border border-eucalyptus/60 text-mist">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span data-i18n="status_badge">[STATUS: OPEN FOR INTERNSHIP / WORK-STUDY]</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Column: Identity & Pitch -->
+        <div class="lg:col-span-7 space-y-5">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.2em] text-mauvegrey mb-1" data-i18n="hero_overline">
+              // GAMEPLAY & ARTIFICIAL INTELLIGENCE ENGINEERING
+            </p>
+            <h1 class="font-vhs text-5xl sm:text-6xl md:text-7xl tracking-wide text-mist leading-none vhs-glitch-hover">
+              ARELLNOX
+            </h1>
+            <h2 class="font-mono text-lg sm:text-xl text-eucalyptus font-semibold mt-2" data-i18n="hero_role">
+              Gameplay AI Programmer — C++ / C# (Unreal Engine & Unity)
+            </h2>
+          </div>
+
+          <p class="text-cool/90 text-sm sm:text-base leading-relaxed max-w-2xl" data-i18n="hero_bio">
+            Designing reactive, atmospheric AI architectures, spatial perception systems, and tension-driven gameplay mechanics. Focused on clean, decoupled C++/C# codebases that give autonomous agents believable behavior under strict frame budgets.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-2 font-mono text-xs sm:text-sm">
+            <a href="#cases" class="px-4 py-2.5 rounded bg-eucalyptus hover:bg-deepsage text-mist font-semibold border border-mist/20 transition-colors flex items-center gap-2">
+              <span>[ACCESS_CASE_FILES]</span>
+              <span>↓</span>
+            </a>
+            <a href="https://github.com/Arellnox" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded bg-deepaubergine hover:bg-aubergine text-cool border border-mutedpurple transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              <span>GITHUB // Arellnox</span>
+            </a>
+            <a href="#contact" class="px-4 py-2.5 rounded bg-graphite hover:bg-slategrey/60 text-moonlight border border-slategrey transition-colors">
+              <span>> PING_CONTACT</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Diegetic Live AI Perception Radar Widget -->
+        <div class="lg:col-span-5">
+          <div class="rounded-lg bg-charcoal border border-mutedpurple/80 p-4 shadow-inner">
+            <div class="flex items-center justify-between text-[11px] font-mono text-moonlight mb-2">
+              <span class="text-mauvegrey flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-mauvegrey"></span>
+                AI_PERCEPTION_DEBUG.EXE
+              </span>
+              <span id="radar-state-label" class="px-1.5 py-0.5 rounded bg-forestgreen text-eucalyptus border border-deepsage/50">
+                STATE: STALKING
+              </span>
+            </div>
+            
+            <!-- Interactive Radar Canvas -->
+            <div class="relative rounded overflow-hidden border border-slategrey/70 bg-[#111315] aspect-[16/10]">
+              <canvas id="hero-ai-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+              <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] font-mono text-moonlight/80 pointer-events-none">
+                <span data-i18n="radar_hint">[MOVE CURSOR: SIMULATE PLAYER LOS]</span>
+                <span id="radar-dist">DIST: 14.2m</span>
+              </div>
+            </div>
+
+            <div class="mt-2.5 grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
+              <div class="bg-graphite/60 rounded py-1 px-2 border border-slategrey/50">
+                <span class="block text-moonlight/60 text-[9px]">FRUSTUM</span>
+                <span id="radar-los" class="text-mist font-semibold">OCCLUDED</span>
+              </div>
+              <div class="bg-graphite/60 rounded py-1 px-2 border border-slategrey/50">
+                <span class="block text-moonlight/60 text-[9px]">TICK_RATE</span>
+                <span class="text-eucalyptus font-semibold">60 Hz</span>
+              </div>
+              <div class="bg-graphite/60 rounded py-1 px-2 border border-slategrey/50">
+                <span class="block text-moonlight/60 text-[9px]">TENSION</span>
+                <span id="radar-tension" class="text-mauvegrey font-semibold">74%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: CASE FILES (PROJECTS) -->
+    <section id="cases" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slategrey pb-4">
+        <div>
+          <span class="font-mono text-xs text-eucalyptus tracking-widest uppercase">// ARCHIVE_DIRECTORY_01</span>
+          <h2 class="font-vhs text-4xl sm:text-5xl text-mist tracking-wide mt-0.5" data-i18n="cases_title">
+            EVIDENCE & CASE FILES
+          </h2>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap gap-2 font-mono text-xs" role="tablist">
+          <button class="filter-btn active px-3 py-1.5 rounded bg-eucalyptus text-mist border border-mist/20 transition-colors cursor-pointer" data-filter="all">
+            [ALL_FILES (03)]
+          </button>
+          <button class="filter-btn px-3 py-1.5 rounded bg-graphite text-moonlight hover:text-mist border border-slategrey transition-colors cursor-pointer" data-filter="ai">
+            [AI_SYSTEMS]
+          </button>
+          <button class="filter-btn px-3 py-1.5 rounded bg-graphite text-moonlight hover:text-mist border border-slategrey transition-colors cursor-pointer" data-filter="horror">
+            [HORROR_GAMEPLAY]
+          </button>
+          <button class="filter-btn px-3 py-1.5 rounded bg-graphite text-moonlight hover:text-mist border border-slategrey transition-colors cursor-pointer" data-filter="shaders">
+            [SHADERS_TECH]
+          </button>
+        </div>
+      </div>
+
+      <!-- Case Cards Grid -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- CASE #01: Reverse Weeping Angel Horror AI -->
+        <article class="case-card rounded-lg bg-graphite/95 border border-slategrey flex flex-col justify-between overflow-hidden" data-tags="ai horror">
+          <div>
+            <!-- Folder Header Bar -->
+            <div class="px-4 py-2.5 bg-deepaubergine border-b border-mutedpurple flex items-center justify-between font-mono text-xs">
+              <span class="text-mist font-semibold">CASE_#01 // WE-ANGEL</span>
+              <span class="text-mauvegrey">UNITY / C#</span>
+            </div>
+
+            <!-- Interactive Mini Visual Preview -->
+            <div class="relative h-44 bg-[#121417] border-b border-slategrey/80 overflow-hidden group">
+              <canvas id="card-canvas-1" class="w-full h-full block"></canvas>
+              <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-charcoal/85 border border-slategrey text-[10px] font-mono text-eucalyptus">
+                [DEBUG: FRUSTUM_CULLING]
+              </div>
+              <button onclick="openCaseModal('case1')" class="absolute inset-0 bg-charcoal/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center font-mono text-xs text-mist backdrop-blur-[1px] cursor-pointer">
+                <span class="px-3 py-1.5 rounded bg-forestgreen border border-eucalyptus shadow-lg">
+                  [OPEN_INCIDENT_REPORT]
+                </span>
+              </button>
+            </div>
+
+            <!-- Content -->
+            <div class="p-5 space-y-3">
+              <div class="flex items-center gap-2 text-[11px] font-mono text-moonlight">
+                <span class="px-2 py-0.5 rounded bg-forestgreen text-eucalyptus border border-deepsage/50">GAME JAM</span>
+                <span>•</span>
+                <span>HORROR AI</span>
+              </div>
+
+              <h3 class="text-lg font-bold text-mist leading-snug" data-i18n="c1_title">
+                Reverse "Weeping Angel" Stalker AI
+              </h3>
+
+              <p class="text-xs sm:text-sm text-cool/85 leading-relaxed" data-i18n="c1_desc">
+                Psychological horror entity that remains frozen when unobserved and hunts exclusively while inside the player's camera frustum—forcing constant visual risk management.
+              </p>
+
+              <!-- Tech Chips -->
+              <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">C#</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">Camera Frustum</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">Raycast LOS</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">NavMesh</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Footer Action -->
+          <div class="px-5 py-3 bg-charcoal/60 border-t border-slategrey/60 flex items-center justify-between font-mono text-xs">
+            <span class="text-moonlight/70">STATUS: VERIFIED</span>
+            <button onclick="openCaseModal('case1')" class="text-eucalyptus hover:text-mist font-semibold flex items-center gap-1 transition-colors cursor-pointer">
+              <span data-i18n="inspect_btn">INSPECT_FILE</span>
+              <span>→</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- CASE #02: Autonomous Combat & Perception Architecture -->
+        <article class="case-card rounded-lg bg-graphite/95 border border-slategrey flex flex-col justify-between overflow-hidden" data-tags="ai">
+          <div>
+            <!-- Folder Header Bar -->
+            <div class="px-4 py-2.5 bg-deepaubergine border-b border-mutedpurple flex items-center justify-between font-mono text-xs">
+              <span class="text-mist font-semibold">CASE_#02 // TACTICAL_BT</span>
+              <span class="text-eucalyptus">UE 5.8 / C++</span>
+            </div>
+
+            <!-- Interactive Mini Visual Preview (Behavior Tree / EQS visualizer) -->
+            <div class="relative h-44 bg-[#121417] border-b border-slategrey/80 overflow-hidden group">
+              <canvas id="card-canvas-2" class="w-full h-full block"></canvas>
+              <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-charcoal/85 border border-slategrey text-[10px] font-mono text-mauvegrey">
+                [DEBUG: EQS_COVER_SCORE]
+              </div>
+              <button onclick="openCaseModal('case2')" class="absolute inset-0 bg-charcoal/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center font-mono text-xs text-mist backdrop-blur-[1px] cursor-pointer">
+                <span class="px-3 py-1.5 rounded bg-forestgreen border border-eucalyptus shadow-lg">
+                  [OPEN_INCIDENT_REPORT]
+                </span>
+              </button>
+            </div>
+
+            <!-- Content -->
+            <div class="p-5 space-y-3">
+              <div class="flex items-center gap-2 text-[11px] font-mono text-moonlight">
+                <span class="px-2 py-0.5 rounded bg-aubergine text-mauvegrey border border-mutedpurple">AI ARCHITECTURE</span>
+                <span>•</span>
+                <span>UNREAL C++</span>
+              </div>
+
+              <h3 class="text-lg font-bold text-mist leading-snug" data-i18n="c2_title">
+                Autonomous Perception & Tactical EQS
+              </h3>
+
+              <p class="text-xs sm:text-sm text-cool/85 leading-relaxed" data-i18n="c2_desc">
+                Modular C++ AI controller combining sight/hearing stimuli with Environment Query System (EQS) scoring to evaluate flanking routes, line-of-fire occlusion, and dynamic cover.
+              </p>
+
+              <!-- Tech Chips -->
+              <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">C++20</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">Behavior Trees</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">EQS</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">AI Perception</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Footer Action -->
+          <div class="px-5 py-3 bg-charcoal/60 border-t border-slategrey/60 flex items-center justify-between font-mono text-xs">
+            <span class="text-moonlight/70">STATUS: VERIFIED</span>
+            <button onclick="openCaseModal('case2')" class="text-eucalyptus hover:text-mist font-semibold flex items-center gap-1 transition-colors cursor-pointer">
+              <span data-i18n="inspect_btn">INSPECT_FILE</span>
+              <span>→</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- CASE #03: Procedural Terrain & Altitude Fog Shader -->
+        <article class="case-card rounded-lg bg-graphite/95 border border-slategrey flex flex-col justify-between overflow-hidden" data-tags="shaders horror">
+          <div>
+            <!-- Folder Header Bar -->
+            <div class="px-4 py-2.5 bg-deepaubergine border-b border-mutedpurple flex items-center justify-between font-mono text-xs">
+              <span class="text-mist font-semibold">CASE_#03 // ALT_FOG</span>
+              <span class="text-cool">URP / HLSL</span>
+            </div>
+
+            <!-- Interactive Mini Visual Preview (Altitude Fog & Terrain Elevation) -->
+            <div class="relative h-44 bg-[#121417] border-b border-slategrey/80 overflow-hidden group">
+              <canvas id="card-canvas-3" class="w-full h-full block"></canvas>
+              <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-charcoal/85 border border-slategrey text-[10px] font-mono text-cool">
+                [DEBUG: DEPTH_ALTITUDE_PASS]
+              </div>
+              <button onclick="openCaseModal('case3')" class="absolute inset-0 bg-charcoal/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center font-mono text-xs text-mist backdrop-blur-[1px] cursor-pointer">
+                <span class="px-3 py-1.5 rounded bg-forestgreen border border-eucalyptus shadow-lg">
+                  [OPEN_INCIDENT_REPORT]
+                </span>
+              </button>
+            </div>
+
+            <!-- Content -->
+            <div class="p-5 space-y-3">
+              <div class="flex items-center gap-2 text-[11px] font-mono text-moonlight">
+                <span class="px-2 py-0.5 rounded bg-forestgreen text-eucalyptus border border-deepsage/50">TECH ART / ENV</span>
+                <span>•</span>
+                <span>SHADER PIPELINE</span>
+              </div>
+
+              <h3 class="text-lg font-bold text-mist leading-snug" data-i18n="c3_title">
+                Procedural Terrain & Altitude Fog Shader
+              </h3>
+
+              <p class="text-xs sm:text-sm text-cool/85 leading-relaxed" data-i18n="c3_desc">
+                Custom HLSL post-processing volume and procedural terrain pipeline blending exponential height fog with depth-buffer occlusion to control player visibility and dread.
+              </p>
+
+              <!-- Tech Chips -->
+              <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">HLSL</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">Unity URP</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">Depth Buffer</span>
+                <span class="px-2 py-0.5 rounded bg-charcoal border border-slategrey text-moonlight">Procedural Gen</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Footer Action -->
+          <div class="px-5 py-3 bg-charcoal/60 border-t border-slategrey/60 flex items-center justify-between font-mono text-xs">
+            <span class="text-moonlight/70">STATUS: VERIFIED</span>
+            <button onclick="openCaseModal('case3')" class="text-eucalyptus hover:text-mist font-semibold flex items-center gap-1 transition-colors cursor-pointer">
+              <span data-i18n="inspect_btn">INSPECT_FILE</span>
+              <span>→</span>
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- SECTION 02: TECHNICAL ARCHITECTURE / STACK MATRIX -->
+    <section id="stack" class="space-y-6">
+      <div class="border-b border-slategrey pb-4">
+        <span class="font-mono text-xs text-mauvegrey tracking-widest uppercase">// SYSTEM_SPECIFICATIONS_02</span>
+        <h2 class="font-vhs text-4xl sm:text-5xl text-mist tracking-wide mt-0.5" data-i18n="stack_title">
+          TECHNICAL CAPABILITIES & PIPELINE
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Column 1: Engines & Languages -->
+        <div class="rounded-lg bg-graphite/80 border border-slategrey p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slategrey/70 pb-3 font-mono">
+            <span class="text-xs text-eucalyptus font-semibold">[01 // ENGINES_&_CORE]</span>
+            <span class="text-[10px] text-moonlight">RUNTIME</span>
+          </div>
+          <ul class="space-y-2.5 font-mono text-xs sm:text-sm">
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-slategrey/50">
+              <span class="text-mist font-medium">Unreal Engine 5.7 / 5.8</span>
+              <span class="text-eucalyptus text-xs">C++ / BP</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-slategrey/50">
+              <span class="text-mist font-medium">Unity Engine (URP)</span>
+              <span class="text-eucalyptus text-xs">C# / HLSL</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-slategrey/50">
+              <span class="text-mist font-medium">C++ / C#</span>
+              <span class="text-cool text-xs">Memory & OOP</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-slategrey/50">
+              <span class="text-mist font-medium">Python & HLSL</span>
+              <span class="text-cool text-xs">Tools / Shaders</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 2: AI & Gameplay Specializations -->
+        <div class="rounded-lg bg-deepaubergine/80 border border-mutedpurple p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-mutedpurple/70 pb-3 font-mono">
+            <span class="text-xs text-mauvegrey font-semibold">[02 // AI_ARCHITECTURES]</span>
+            <span class="text-[10px] text-moonlight">BEHAVIOR</span>
+          </div>
+          <ul class="space-y-2.5 font-mono text-xs sm:text-sm">
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-mutedpurple/40">
+              <span class="text-mist font-medium">Behavior Trees & FSM</span>
+              <span class="text-mauvegrey text-xs">Decision</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-mutedpurple/40">
+              <span class="text-mist font-medium">EQS & Spatial Queries</span>
+              <span class="text-mauvegrey text-xs">Tactical</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-mutedpurple/40">
+              <span class="text-mist font-medium">Perception & LOS</span>
+              <span class="text-mauvegrey text-xs">Sensory</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-mutedpurple/40">
+              <span class="text-mist font-medium">NavMesh & Pathfinding</span>
+              <span class="text-mauvegrey text-xs">Navigation</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Tools & Production Pipeline -->
+        <div class="rounded-lg bg-graphite/80 border border-slategrey p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slategrey/70 pb-3 font-mono">
+            <span class="text-xs text-eucalyptus font-semibold">[03 // DEV_PIPELINE]</span>
+            <span class="text-[10px] text-moonlight">WORKFLOW</span>
+          </div>
+          <ul class="space-y-2.5 font-mono text-xs sm:text-sm">
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-slategrey/50">
+              <span class="text-mist font-medium">JetBrains Rider</span>
+              <span class="text-cool text-xs">Primary IDE</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-slategrey/50">
+              <span class="text-mist font-medium">Visual Studio 2022</span>
+              <span class="text-cool text-xs">C++ Debugging</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-slategrey/50">
+              <span class="text-mist font-medium">Git / Git LFS</span>
+              <span class="text-eucalyptus text-xs">Version Control</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded bg-charcoal/80 border border-slategrey/50">
+              <span class="text-mist font-medium">Perforce (Helix Core)</span>
+              <span class="text-eucalyptus text-xs">Unreal Pipeline</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: SIGNAL / CONTACT TERMINAL -->
+    <section id="contact" class="rounded-lg bg-gradient-to-r from-forestgreen/90 via-charcoal to-deepaubergine/90 border border-slategrey p-6 sm:p-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="font-mono text-xs text-eucalyptus flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-eucalyptus"></span>
+            <span>[END_OF_TAPE // ESTABLISH_CONNECTION]</span>
+          </div>
+          <h2 class="font-vhs text-3xl sm:text-4xl text-mist tracking-wide" data-i18n="contact_title">
+            READY TO DEPLOY ON YOUR TEAM
+          </h2>
+          <p class="text-xs sm:text-sm text-cool/85 max-w-xl" data-i18n="contact_desc">
+            Currently seeking a Gameplay / AI Programming internship or work-study opportunity. Reach out directly via email or inspect my repositories.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs sm:text-sm w-full md:w-auto">
+          <!-- Copy Email Button -->
+          <button id="copy-email-btn" onclick="copyEmail()" class="flex-1 sm:flex-initial justify-center px-4 py-3 rounded bg-eucalyptus hover:bg-deepsage text-mist font-semibold border border-mist/20 transition-colors flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            <span data-i18n="copy_email">[COPY_EMAIL]</span>
+          </button>
+
+          <!-- GitHub Link -->
+          <a href="https://github.com/Arellnox" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial justify-center px-4 py-3 rounded bg-graphite hover:bg-slategrey/60 text-mist border border-slategrey transition-colors flex items-center gap-2">
+            <span>GITHUB</span>
+            <span>↗</span>
+          </a>
+
+          <!-- Itch.io Link -->
+          <a href="https://itch.io" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial justify-center px-4 py-3 rounded bg-deepaubergine hover:bg-aubergine text-cool border border-mutedpurple transition-colors flex items-center gap-2">
+            <span>ITCH.IO</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-slategrey/60 bg-charcoal/95 py-6 text-center font-mono text-xs text-moonlight/70">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© 2026 ARELLNOX // GAMEPLAY AI PROGRAMMER</span>
+      <span class="text-[11px] text-moonlight/50">BUILT FOR GITHUB PAGES // LOW-LATENCY STATIC ARCHIVE</span>
+    </div>
+  </footer>
+
+  <!-- DIEGETIC INCIDENT / TECHNICAL REPORT MODAL -->
+  <div id="case-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/85 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-lg bg-graphite border border-eucalyptus/70 shadow-2xl">
+      <!-- Modal Top Bar -->
+      <div class="sticky top-0 z-10 px-5 py-3.5 bg-deepaubergine border-b border-mutedpurple flex items-center justify-between font-mono text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-eucalyptus"></span>
+          <span id="modal-case-id" class="text-mist font-bold">INCIDENT_REPORT // CASE_#01</span>
+        </div>
+        <button onclick="closeCaseModal()" class="px-2.5 py-1 rounded bg-charcoal hover:bg-dustypurple text-cool border border-slategrey transition-colors cursor-pointer">
+          [ESC / CLOSE]
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5">
+        <div>
+          <span id="modal-engine" class="inline-block px-2.5 py-0.5 rounded bg-forestgreen text-eucalyptus border border-deepsage/50 font-mono text-xs mb-2">
+            UNITY / C#
+          </span>
+          <h3 id="modal-title" class="text-2xl font-bold text-mist">
+            Reverse "Weeping Angel" Stalker AI
+          </h3>
+        </div>
+
+        <!-- 3 Structured Engineering Sections -->
+        <div class="space-y-4">
+          <div class="p-4 rounded bg-charcoal/90 border border-slategrey/80 space-y-1.5">
+            <h4 class="font-mono text-xs text-mauvegrey uppercase tracking-wider font-semibold">
+              01 // TECHNICAL_PROBLEM
+            </h4>
+            <p id="modal-problem" class="text-sm text-cool/90 leading-relaxed"></p>
+          </div>
+
+          <div class="p-4 rounded bg-charcoal/90 border border-slategrey/80 space-y-1.5">
+            <h4 class="font-mono text-xs text-eucalyptus uppercase tracking-wider font-semibold">
+              02 // SYSTEM_ARCHITECTURE
+            </h4>
+            <p id="modal-arch" class="text-sm text-cool/90 leading-relaxed"></p>
+          </div>
+
+          <div class="p-4 rounded bg-charcoal/90 border border-slategrey/80 space-y-1.5">
+            <h4 class="font-mono text-xs text-moonlight uppercase tracking-wider font-semibold">
+              03 // OPTIMIZATION_&_TELEMETRY
+            </h4>
+            <p id="modal-opt" class="text-sm text-cool/90 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Code Snippet Preview inside Modal -->
+        <div class="rounded bg-[#111315] border border-slategrey p-3.5 font-mono text-xs text-cool overflow-x-auto">
+          <div class="text-[10px] text-moonlight/60 mb-1.5 border-b border-slategrey/50 pb-1">
+            // CORE_LOGIC_EXCERPT
+          </div>
+          <pre id="modal-code" class="leading-relaxed text-eucalyptus"></pre>
+        </div>
+
+        <!-- Modal Footer Links -->
+        <div class="pt-2 flex flex-wrap items-center justify-end gap-3 font-mono text-xs">
+          <a id="modal-repo-link" href="https://github.com/Arellnox" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded bg-eucalyptus hover:bg-deepsage text-mist font-semibold transition-colors">
+            [VIEW_SOURCE_ON_GITHUB ↗]
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terminal Toast Notification (Replaces alert) -->
+  <div id="terminal-toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none">
+    <div class="px-4 py-3 rounded bg-forestgreen border border-eucalyptus shadow-2xl font-mono text-xs text-mist flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">> EMAIL COPIED TO CLIPBOARD [arellnox.dev@proton.me]</span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. LIVE SURVEILLANCE CLOCK
+    // ==========================================
+    function updateClock() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const clockEl = document.getElementById('hud-clock');
+      if (clockEl) {
+        clockEl.textContent = `${dateStr} ${timeStr}`;
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ==========================================
+    // 2. CRT / VHS OVERLAY ACCESSIBILITY TOGGLE
+    // ==========================================
+    const crtToggle = document.getElementById('crt-toggle');
+    const crtOverlay = document.getElementById('crt-overlay');
+    const crtDot = document.getElementById('crt-dot');
+    let crtEnabled = true;
+
+    crtToggle.addEventListener('click', () => {
+      crtEnabled = !crtEnabled;
+      if (crtEnabled) {
+        crtOverlay.style.opacity = '1';
+        crtToggle.querySelector('span:last-child').textContent = 'VHS: ON';
+        crtDot.classList.replace('bg-moonlight', 'bg-eucalyptus');
+      } else {
+        crtOverlay.style.opacity = '0';
+        crtToggle.querySelector('span:last-child').textContent = 'VHS: OFF';
+        crtDot.classList.replace('bg-eucalyptus', 'bg-moonlight');
+      }
+    });
+
+    // ==========================================
+    // 3. BILINGUAL SUPPORT (EN / FR)
+    // ==========================================
+    let currentLang = 'en';
+    const translations = {
+      en: {
+        status_badge: '[STATUS: OPEN FOR INTERNSHIP / WORK-STUDY]',
+        hero_overline: '// GAMEPLAY & ARTIFICIAL INTELLIGENCE ENGINEERING',
+        hero_role: 'Gameplay AI Programmer — C++ / C# (Unreal Engine & Unity)',
+        hero_bio: 'Designing reactive, atmospheric AI architectures, spatial perception systems, and tension-driven gameplay mechanics. Focused on clean, decoupled C++/C# codebases that give autonomous agents believable behavior under strict frame budgets.',
+        radar_hint: '[MOVE CURSOR: SIMULATE PLAYER LOS]',
+        cases_title: 'EVIDENCE & CASE FILES',
+        c1_title: 'Reverse "Weeping Angel" Stalker AI',
+        c1_desc: 'Psychological horror entity that remains frozen when unobserved and hunts exclusively while inside the player\'s camera frustum—forcing constant visual risk management.',
+        c2_title: 'Autonomous Perception & Tactical EQS',
+        c2_desc: 'Modular C++ AI controller combining sight/hearing stimuli with Environment Query System (EQS) scoring to evaluate flanking routes, line-of-fire occlusion, and dynamic cover.',
+        c3_title: 'Procedural Terrain & Altitude Fog Shader',
+        c3_desc: 'Custom HLSL post-processing volume and procedural terrain pipeline blending exponential height fog with depth-buffer occlusion to control player visibility and dread.',
+        inspect_btn: 'INSPECT_FILE',
+        stack_title: 'TECHNICAL CAPABILITIES & PIPELINE',
+        contact_title: 'READY TO DEPLOY ON YOUR TEAM',
+        contact_desc: 'Currently seeking a Gameplay / AI Programming internship or work-study opportunity. Reach out directly via email or inspect my repositories.',
+        copy_email: '[COPY_EMAIL]'
+      },
+      fr: {
+        status_badge: '[STATUT : RECHERCHE STAGE / ALTERNANCE]',
+        hero_overline: '// PROGRAMMATION GAMEPLAY & INTELLIGENCE ARTIFICIELLE',
+        hero_role: 'Programmeur IA Gameplay — C++ / C# (Unreal Engine & Unity)',
+        hero_bio: 'Conception d\'architectures IA réactives, de systèmes de perception spatiale et de mécaniques de tension psychologique. Code C++/C# modulaire et optimisé pour des comportements autonomes crédibles.',
+        radar_hint: '[CURSEUR : SIMULER LIGNE DE VUE JOUEUR]',
+        cases_title: 'DOSSIERS D\'ARCHIVES & PROJETS',
+        c1_title: 'IA Horreur "Weeping Angel" Inversée',
+        c1_desc: 'Entité d\'horreur psychologique figée hors champ qui traque le joueur uniquement lorsqu\'elle entre dans le frustum de la caméra—inversant le réflexe classique de survie.',
+        c2_title: 'Perception Autonome & EQS Tactique',
+        c2_desc: 'Contrôleur IA modulaire en C++ combinant stimuli visuels/auditifs et requêtes spatiales EQS pour évaluer les couvertures dynamiques et les angles de contournement.',
+        c3_title: 'Terrain Procédural & Shader Brouillard d\'Altitude',
+        c3_desc: 'Pipeline environnemental procédural et shader HLSL personnalisé couplant brouillard exponentiel d\'altitude et depth-buffer pour sculpter la visibilité et l\'oppression.',
+        inspect_btn: 'OUVRIR_DOSSIER',
+        stack_title: 'ARCHITECTURE TECHNIQUE & PIPELINE',
+        contact_title: 'PRÊT À REJOINDRE VOTRE ÉQUIPE',
+        contact_desc: 'Actuellement à la recherche d\'un stage ou d\'une alternance en programmation Gameplay / IA. Contactez-moi directement ou explorez mes dépôts GitHub.',
+        copy_email: '[COPIER_EMAIL]'
+      }
+    };
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'fr' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) {
+          el.textContent = translations[currentLang][key];
+        }
+      });
+    });
+
+    // ==========================================
+    // 4. PROJECT CATEGORY FILTERING
+    // ==========================================
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const caseCards = document.querySelectorAll('.case-card');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => {
+          b.classList.remove('active', 'bg-eucalyptus', 'text-mist', 'border-mist/20');
+          b.classList.add('bg-graphite', 'text-moonlight', 'border-slategrey');
+        });
+        btn.classList.add('active', 'bg-eucalyptus', 'text-mist', 'border-mist/20');
+        btn.classList.remove('bg-graphite', 'text-moonlight', 'border-slategrey');
+
+        const filter = btn.getAttribute('data-filter');
+        caseCards.forEach(card => {
+          const tags = card.getAttribute('data-tags');
+          if (filter === 'all' || tags.includes(filter)) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // ==========================================
+    // 5. CASE FILE MODAL DATA & HANDLERS
+    // ==========================================
+    const caseData = {
+      case1: {
+        id: 'INCIDENT_REPORT // CASE_#01',
+        engine: 'UNITY / C# — GAME JAM HORROR',
+        title: 'Reverse "Weeping Angel" Stalker AI',
+        problem: 'Standard horror stalkers become predictable once players learn their patrol loop. The goal was to invert player instincts: the entity remains completely dormant in the dark and only advances when inside the player\'s camera frustum with an unobstructed line of sight.',
+        arch: 'Implemented a two-stage visibility check: 1) Fast AABB plane intersection against GeometryUtility.CalculateFrustumPlanes, followed by 2) Multi-point Raycast occlusion against environment layers. A decoupled State Machine transitions between Dormant, Stalking (NavMeshAgent), and Lunging states while driving dynamic audio tension.',
+        opt: 'Avoided per-frame allocations by caching frustum plane arrays and staggering raycast checks across fixed 0.05s intervals, maintaining < 0.12ms CPU frame time on the AI controller.',
+        code: `bool IsObservedByPlayer(Camera cam, Bounds entityBounds) {\n  GeometryUtility.CalculateFrustumPlanes(cam, _frustumPlanes);\n  if (!GeometryUtility.TestPlanesAABB(_frustumPlanes, entityBounds))\n    return false;\n  return !Physics.Linecast(cam.transform.position, _eyeTarget.position, _occluderMask);\n}`
+      },
+      case2: {
+        id: 'INCIDENT_REPORT // CASE_#02',
+        engine: 'UNREAL ENGINE 5.8 / C++20',
+        title: 'Autonomous Combat & Perception Architecture',
+        problem: 'AI agents needed to react organically to broken lines of sight, acoustic distractions, and flanking threats without hardcoded script triggers.',
+        arch: 'Built a custom AAIController in C++ wired to UAIPerceptionComponent (Sight + Hearing configs). Stimulus updates feed a Blackboard driving a modular Behavior Tree. Tactical repositioning uses custom Environment Query System (EQS) tests scoring cover dot-product relative to threat vectors.',
+        opt: 'Leveraged Unreal\'s async EQS time-slicing and event-driven Blackboard observers instead of tick-based polling, scaling cleanly to 20+ concurrent tactical agents.',
+        code: `void AArellnoxAIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus) {\n  if (Stimulus.WasSuccessfullySensed()) {\n    Blackboard->SetValueAsVector(FName("LastKnownLocation"), Stimulus.StimulusLocation);\n    Blackboard->SetValueAsBool(FName("HasLineOfSight"), true);\n  }\n}`
+      },
+      case3: {
+        id: 'INCIDENT_REPORT // CASE_#03',
+        engine: 'UNITY URP / HLSL SHADERS',
+        title: 'Procedural Terrain & Altitude Fog Pipeline',
+        problem: 'Outdoor psychological horror environments require dense, oppressive atmospheric perspective that hugs low valleys while leaving elevated silhouettes readable.',
+        arch: 'Authored a custom URP ScriptableRenderFeature and HLSL shader reconstructing world-space position from the camera depth texture. Combined exponential distance fog with a world-Y altitude falloff curve paired with procedural noise-based terrain generation.',
+        opt: 'Performed world-space reconstruction directly in the fragment pass using inverse view-projection matrices with zero extra geometry passes.',
+        code: `float ComputeAltitudeFog(float3 worldPos, float viewDist) {\n  float heightFactor = saturate((_FogMaxHeight - worldPos.y) / _FogFalloff);\n  float distFactor = 1.0 - exp(-viewDist * _FogDensity);\n  return saturate(distFactor * heightFactor);\n}`
+      }
+    };
+
+    const modal = document.getElementById('case-modal');
+
+    function openCaseModal(caseKey) {
+      const data = caseData[caseKey];
+      if (!data) return;
+      document.getElementById('modal-case-id').textContent = data.id;
+      document.getElementById('modal-engine').textContent = data.engine;
+      document.getElementById('modal-title').textContent = data.title;
+      document.getElementById('modal-problem').textContent = data.problem;
+      document.getElementById('modal-arch').textContent = data.arch;
+      document.getElementById('modal-opt').textContent = data.opt;
+      document.getElementById('modal-code').textContent = data.code;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCaseModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeCaseModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeCaseModal();
+      }
+    });
+
+    // ==========================================
+    // 6. ONE-CLICK COPY EMAIL + TERMINAL TOAST
+    // ==========================================
+    function copyEmail() {
+      const email = 'arellnox.dev@proton.me';
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const toast = document.getElementById('terminal-toast');
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    // ==========================================
+    // 7. INTERACTIVE AI CANVAS VISUALIZERS
+    // ==========================================
+    function initHeroRadar() {
+      const canvas = document.getElementById('hero-ai-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width, height;
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        width = canvas.width;
+        height = canvas.height;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let player = { x: 0.72, y: 0.55 };
+      let stalker = { x: 0.25, y: 0.45, angle: 0 };
+      const obstacle = { x: 0.48, y: 0.35, w: 0.06, h: 0.32 };
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        player.x = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+        player.y = Math.max(0.12, Math.min(0.88, (e.clientY - rect.top) / rect.height));
+      });
+
+      canvas.addEventListener('touchmove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        player.x = Math.max(0.08, Math.min(0.92, (touch.clientX - rect.left) / rect.width));
+        player.y = Math.max(0.12, Math.min(0.88, (touch.clientY - rect.top) / rect.height));
+      }, { passive: true });
+
+      // Line-segment vs Rectangle intersection for obstacle occlusion
+      function lineIntersectsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
+        function lineLine(x1, y1, x2, y2, x3, y3, x4, y4) {
+          const uA = ((x4-x3)*(y1-y3) - (y4-y3)*(x1-x3)) / ((y4-y3)*(x2-x1) - (x4-x3)*(y2-y1));
+          const uB = ((x2-x1)*(y1-y3) - (y2-y1)*(x1-x3)) / ((y4-y3)*(x2-x1) - (x4-x3)*(y2-y1));
+          return (uA >= 0 && uA <= 1 && uB >= 0 && uB <= 1);
+        }
+        return lineLine(x1,y1,x2,y2, rx,ry,rx+rw,ry) ||
+               lineLine(x1,y1,x2,y2, rx+rw,ry,rx+rw,ry+rh) ||
+               lineLine(x1,y1,x2,y2, rx,ry+rh,rx+rw,ry+rh) ||
+               lineLine(x1,y1,x2,y2, rx,ry,rx,ry+rh);
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Tactical Grid
+        ctx.strokeStyle = 'rgba(63, 66, 71, 0.25)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < width; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+        }
+        for (let y = 0; y < height; y += 24) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+        }
+
+        const px = player.x * width;
+        const py = player.y * height;
+        const sx = stalker.x * width;
+        const sy = stalker.y * height;
+        const ox = obstacle.x * width;
+        const oy = obstacle.y * height;
+        const ow = obstacle.w * width;
+        const oh = obstacle.h * height;
+
+        // Draw Cover Wall / Occluder
+        ctx.fillStyle = '#2A2D31';
+        ctx.strokeStyle = '#6A5A74';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(ox, oy, ow, oh);
+        ctx.strokeRect(ox, oy, ow, oh);
+
+        // Check Line of Sight
+        const occluded = lineIntersectsRect(sx, sy, px, py, ox, oy, ow, oh);
+        const dx = px - sx;
+        const dy = py - sy;
+        const dist = Math.hypot(dx, dy);
+        stalker.angle = Math.atan2(dy, dx);
+
+        // Reverse Weeping Angel behavior: moves ONLY when LOS is active!
+        if (!occluded && dist > 26) {
+          stalker.x += (dx / dist) * 0.0022;
+          stalker.y += (dy / dist) * 0.0022;
+        }
+
+        // Draw AI Vision Cone
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(stalker.angle);
+        const grad = ctx.createRadialGradient(0, 0, 5, 0, 0, 120);
+        if (!occluded) {
+          grad.addColorStop(0, 'rgba(106, 90, 116, 0.45)');
+          grad.addColorStop(1, 'rgba(106, 90, 116, 0.0)');
+        } else {
+          grad.addColorStop(0, 'rgba(85, 107, 94, 0.32)');
+          grad.addColorStop(1, 'rgba(85, 107, 94, 0.0)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 120, -0.38, 0.38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Draw Raycast LOS line
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(px, py);
+        ctx.strokeStyle = occluded ? 'rgba(85, 107, 94, 0.6)' : 'rgba(239, 68, 68, 0.75)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw Stalker Agent
+        ctx.fillStyle = occluded ? '#556B5E' : '#ef4444';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#F2F3F5';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Draw Player Node
+        ctx.fillStyle = '#F2F3F5';
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Update HUD Telemetry Labels
+        const stateLabel = document.getElementById('radar-state-label');
+        const losLabel = document.getElementById('radar-los');
+        const distLabel = document.getElementById('radar-dist');
+        const tensionLabel = document.getElementById('radar-tension');
+
+        if (stateLabel && losLabel && distLabel && tensionLabel) {
+          stateLabel.textContent = occluded ? 'STATE: DORMANT' : 'STATE: HUNTING';
+          stateLabel.className = occluded 
+            ? 'px-1.5 py-0.5 rounded bg-forestgreen text-eucalyptus border border-deepsage/50'
+            : 'px-1.5 py-0.5 rounded bg-deepaubergine text-red-400 border border-red-500/50';
+          losLabel.textContent = occluded ? 'OCCLUDED' : 'IN_FRUSTUM';
+          distLabel.textContent = `DIST: ${(dist * 0.08).toFixed(1)}m`;
+          const tension = Math.min(99, Math.max(18, Math.round(100 - (dist / width) * 90)));
+          tensionLabel.textContent = `${tension}%`;
+        }
+
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // Mini animated canvases for the 3 project cards
+    function initCardCanvases() {
+      // Card 1: Frustum pulse
+      const c1 = document.getElementById('card-canvas-1');
+      if (c1) {
+        const ctx = c1.getContext('2d');
+        let t = 0;
+        function draw1() {
+          c1.width = c1.parentElement.clientWidth;
+          c1.height = c1.parentElement.clientHeight;
+          const w = c1.width, h = c1.height;
+          ctx.clearRect(0, 0, w, h);
+          t += 0.025;
+
+          const sweep = Math.sin(t) * 0.45;
+          ctx.save();
+          ctx.translate(w * 0.22, h * 0.55);
+          ctx.rotate(sweep);
+          ctx.fillStyle = 'rgba(85, 107, 94, 0.22)';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, w * 0.58, -0.35, 0.35);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#556B5E';
+          ctx.stroke();
+          ctx.restore();
+
+          // Entity dot reacting to sweep
+          const inCone = Math.abs(sweep) < 0.22;
+          ctx.fillStyle = inCone ? '#ef4444' : '#6A5A74';
+          ctx.beginPath();
+          ctx.arc(w * 0.72, h * 0.55, inCone ? 7 : 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          requestAnimationFrame(draw1);
+        }
+        draw1();
+      }
+
+      // Card 2: EQS Cover Score Grid
+      const c2 = document.getElementById('card-canvas-2');
+      if (c2) {
+        const ctx = c2.getContext('2d');
+        let t = 0;
+        function draw2() {
+          c2.width = c2.parentElement.clientWidth;
+          c2.height = c2.parentElement.clientHeight;
+          const w = c2.width, h = c2.height;
+          ctx.clearRect(0, 0, w, h);
+          t += 0.03;
+
+          const cols = 7, rows = 4;
+          for (let i = 0; i < cols; i++) {
+            for (let j = 0; j < rows; j++) {
+              const x = (i + 1) * (w / (cols + 1));
+              const y = (j + 1) * (h / (rows + 1));
+              const score = (Math.sin(t + i * 0.8 + j) + 1) * 0.5;
+              ctx.fillStyle = score > 0.75 ? '#556B5E' : (score > 0.4 ? '#4C3D5A' : '#2A2D31');
+              ctx.beginPath();
+              ctx.arc(x, y, 3 + score * 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          requestAnimationFrame(draw2);
+        }
+        draw2();
+      }
+
+      // Card 3: Procedural Terrain & Altitude Fog Waves
+      const c3 = document.getElementById('card-canvas-3');
+      if (c3) {
+        const ctx = c3.getContext('2d');
+        let t = 0;
+        function draw3() {
+          c3.width = c3.parentElement.clientWidth;
+          c3.height = c3.parentElement.clientHeight;
+          const w = c3.width, h = c3.height;
+          ctx.clearRect(0, 0, w, h);
+          t += 0.015;
+
+          // Terrain ridge lines
+          for (let layer = 0; layer < 4; layer++) {
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            for (let x = 0; x <= w; x += 12) {
+              const y = h * (0.45 + layer * 0.12) + Math.sin(x * 0.015 + t + layer) * 14;
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fillStyle = layer % 2 === 0 ? 'rgba(30, 45, 36, 0.7)' : 'rgba(26, 20, 29, 0.8)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(191, 198, 209, 0.25)';
+            ctx.stroke();
+          }
+
+          // Altitude Fog gradient overlay
+          const fogGrad = ctx.createLinearGradient(0, h * 0.4, 0, h);
+          fogGrad.addColorStop(0, 'rgba(214, 219, 225, 0.0)');
+          fogGrad.addColorStop(1, 'rgba(214, 219, 225, 0.22)');
+          ctx.fillStyle = fogGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          requestAnimationFrame(draw3);
+        }
+        draw3();
+      }
+    }
+
+    window.addEventListener('load', () => {
+      initHeroRadar();
+      initCardCanvases();
+    });
+  </script>
+</body>
+</html>
