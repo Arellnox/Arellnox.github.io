@@ -1,0 +1,68 @@
+/* ==========================================================================
+   VHS / CRT OVERLAY EFFECTS
+   ========================================================================== */
+
+.vhs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--duration-base) var(--ease-snappy);
+}
+
+/* Bouton VHS: OFF coupe l'effet proprement via une classe sur body ou l'overlay */
+body.vhs-off .vhs-overlay {
+  opacity: 0;
+}
+
+/* Scanlines horizontales discrètes */
+.vhs-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, var(--vhs-scanline-opacity)) 3px,
+    rgba(0, 0, 0, var(--vhs-scanline-opacity)) 4px
+  );
+}
+
+/* Vignette sombre sur les bords de l'écran */
+.vhs-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--vhs-vignette);
+}
+
+/* Grain analogique léger si tu ajoutes <div class="vhs-grain"></div> */
+.vhs-grain {
+  position: fixed;
+  inset: -20%;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  opacity: var(--vhs-grain-opacity);
+  background-image: radial-gradient(rgba(242, 243, 245, 0.35) 1px, transparent 0);
+  background-size: 3px 3px;
+  animation: vhs-jitter 0.35s steps(2) infinite;
+}
+
+body.vhs-off .vhs-grain {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes vhs-jitter {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(-1px, 1px); }
+  100% { transform: translate(1px, -1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vhs-grain {
+    animation: none;
+  }
+}
