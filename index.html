@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Janelle Grumiaux--Kapahou Kenmoe — Gameplay AI Programmer</title>
+  <title>ARELLNOX — Gameplay AI Programmer</title>
 
-  <!-- Google Fonts : VT323 (affichage lo-fi), JetBrains Mono (logs/UI), Space Grotesk (corps) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,26 +12,23 @@
     rel="stylesheet"
   />
 
-  <!-- Feuilles de style dans l'ordre de cascade -->
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/reset.css" />
   <link rel="stylesheet" href="css/crt.css" />
   <link rel="stylesheet" href="css/layout.css" />
 </head>
 <body>
-  <!-- Overlays VHS / CRT -->
   <div class="vhs-overlay" aria-hidden="true"></div>
   <div class="vhs-grain" aria-hidden="true"></div>
 
-  <!-- Barre supérieure de surveillance -->
   <header class="topbar">
     <div class="container topbar__inner">
       <a href="#top" class="topbar__brand">
         <span class="status-dot" aria-hidden="true"></span>
-        <span>CASE_FILE // JANELLE GRUMIAUX--KAPAHAOU KENMOE</span>
+        <span>CASE_FILE // ARELLNOX</span>
       </a>
 
-      <nav class="topbar__controls" aria-label="Navigation et contrôles">
+      <nav class="topbar__controls" aria-label="Navigation">
         <a href="#projects" class="btn-chip">LOGS</a>
         <a href="#stack" class="btn-chip">STACK</a>
         <a href="#contact" class="btn-chip">CONTACT</a>
@@ -42,16 +38,15 @@
   </header>
 
   <main id="top">
-    <!-- Hero + Radar IA interactif -->
     <section class="hero">
       <div class="container hero__grid">
         <div>
-          <p class="hero__eyebrow">[STATUS: OPEN TO INTERNSHIP / ALTERNANCE // PARIS, FR]</p>
+          <p class="eyebrow">[STATUS: OPEN TO INTERNSHIP / ALTERNANCE // PARIS, FR]</p>
           <h1 class="hero__title">GAMEPLAY AI PROGRAMMER</h1>
           <p class="hero__subtitle">
-            Développement de systèmes d'IA orientés gameplay, architectures évolutives et outils de debug
-            en <strong>C++ (Unreal Engine)</strong> et <strong>C# (Unity)</strong>. Approche directe,
-            lisible et pragmatique — pensée pour tenir la charge en production.
+            Conception de systèmes d'IA orientés gameplay, comportements réactifs et outils de debug
+            en <strong>C++ (Unreal Engine)</strong> et <strong>C# (Unity)</strong>. Approche pragmatique,
+            modulaire et pensée pour la production.
           </p>
           <div class="hero__actions">
             <a href="#projects" class="btn-primary">OPEN_INCIDENT_LOGS &gt;</a>
@@ -60,55 +55,50 @@
           </div>
         </div>
 
-        <aside class="radar-panel" aria-label="Simulateur IA ligne de vue">
-          <div class="radar-panel__header">
+        <aside class="radar-box" aria-label="Simulateur IA ligne de vue">
+          <div class="radar-box__top">
             <span>AI_RADAR // LOS_SIM</span>
-            <span id="radar-status">FROZEN [OBSERVED]</span>
+            <span id="radar-status">FROZEN [IN_SIGHT]</span>
           </div>
-          <canvas id="ai-radar-canvas" class="radar-canvas"></canvas>
-          <p class="radar-panel__footer">
-            &gt; Bouge ton curseur pour tester la ligne de vue et l'occlusion par le mur.
+          <canvas id="ai-radar-canvas" class="radar-box__canvas"></canvas>
+          <p class="radar-box__hint">
+            &gt; Déplace ton curseur : l'IA avance quand la ligne de vue est bloquée par le mur.
           </p>
         </aside>
       </div>
     </section>
 
-    <!-- Projets / Rapports d'incidents -->
     <section id="projects" class="section">
       <div class="container">
-        <div class="section__header">
+        <div class="section__head">
           <div>
-            <p class="hero__eyebrow">[ARCHIVES_01..03]</p>
+            <p class="eyebrow">[ARCHIVES_01..03]</p>
             <h2 class="section__title">INCIDENT LOGS &amp; SYSTEMS</h2>
           </div>
-          <div id="project-filters" class="filters" role="group" aria-label="Filtrer les projets"></div>
+          <div id="project-filters" class="filters" role="group" aria-label="Filtres projets"></div>
         </div>
-
         <div id="projects-grid" class="projects-grid"></div>
       </div>
     </section>
 
-    <!-- Stack Technique -->
     <section id="stack" class="section">
       <div class="container">
-        <div class="section__header">
+        <div class="section__head">
           <div>
-            <p class="hero__eyebrow">[ENVIRONMENT_CONFIG]</p>
+            <p class="eyebrow">[ENVIRONMENT_CONFIG]</p>
             <h2 class="section__title">TECH STACK &amp; PIPELINE</h2>
           </div>
         </div>
-
         <div id="stack-grid" class="stack-grid"></div>
       </div>
     </section>
 
-    <!-- Contact -->
     <section id="contact" class="section">
       <div class="container">
-        <div class="stack-box">
-          <p class="hero__eyebrow">[DIRECT_COMMS]</p>
+        <div class="panel-card">
+          <p class="eyebrow">[DIRECT_COMMS]</p>
           <h2 class="section__title" style="margin-bottom: 0.75rem;">CONTACT &amp; OPPORTUNITIES</h2>
-          <p class="project-card__summary">
+          <p class="project-card__desc">
             Disponible pour échanger autour d'un stage, d'une alternance ou d'un projet technique en Gameplay AI.
           </p>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
@@ -122,14 +112,13 @@
 
   <footer class="footer">
     <div class="container" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;">
-      <span>JANELLE GRUMIAUX--KAPAHAOU KENMOE // GAMEPLAY AI PORTFOLIO</span>
+      <span>ARELLNOX // GAMEPLAY AI PORTFOLIO</span>
       <span>UNREAL ENGINE · UNITY · C++ · C#</span>
     </div>
   </footer>
 
-  <!-- Modale d'inspection technique -->
   <div id="project-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
-    <div class="modal__dialog">
+    <div class="modal__box">
       <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
         <button id="modal-close" type="button" class="btn-chip">[ESC] CLOSE_LOG</button>
       </div>
@@ -137,7 +126,6 @@
     </div>
   </div>
 
-  <!-- Données puis contrôleur principal -->
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
 </body>
