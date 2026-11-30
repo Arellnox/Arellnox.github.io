@@ -1,326 +1,572 @@
 /* ==========================================================================
-   MAIN SCRIPT — ARELLNOX PORTFOLIO
+   MAIN CONTROLLER — ARELLNOX CASE ARCHIVE
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const state = {
-    filter: "all",
-    vhs: true
+  const TRANSLATIONS = {
+    en: {
+      status_badge: "[STATUS: OPEN FOR INTERNSHIP / WORK-STUDY]",
+      hero_overline: "// GAMEPLAY & ARTIFICIAL INTELLIGENCE ENGINEERING",
+      hero_role: "Gameplay AI Programmer — C++ / C# (Unreal Engine & Unity)",
+      hero_bio:
+        "Designing reactive, atmospheric AI architectures, spatial perception systems, and tension-driven gameplay mechanics. Focused on clean, decoupled C++/C# codebases that give autonomous agents believable behavior under strict frame budgets.",
+      radar_hint: "[MOVE CURSOR: SIMULATE PLAYER LOS]",
+      cases_title: "EVIDENCE & CASE FILES",
+      inspect_btn: "INSPECT_FILE",
+      status_verified: "STATUS: VERIFIED",
+      hover_report: "[OPEN_INCIDENT_REPORT]",
+      stack_title: "TECHNICAL CAPABILITIES & PIPELINE",
+      contact_title: "READY TO DEPLOY ON YOUR TEAM",
+      contact_desc:
+        "Currently seeking a Gameplay / AI Programming internship or work-study opportunity. Reach out directly via email or inspect my repositories.",
+      copy_email: "[COPY_EMAIL]",
+      prob_label: "01 // TECHNICAL_PROBLEM",
+      arch_label: "02 // SYSTEM_ARCHITECTURE",
+      opt_label: "03 // OPTIMIZATION_&_TELEMETRY",
+      repo_btn: "[VIEW_SOURCE_ON_GITHUB ↗]",
+      toast_copied: (email) => `> EMAIL COPIED TO CLIPBOARD [${email}]`
+    },
+    fr: {
+      status_badge: "[STATUT : RECHERCHE STAGE / ALTERNANCE]",
+      hero_overline: "// PROGRAMMATION GAMEPLAY & INTELLIGENCE ARTIFICIELLE",
+      hero_role: "Programmeur IA Gameplay — C++ / C# (Unreal Engine & Unity)",
+      hero_bio:
+        "Conception d'architectures IA réactives, de systèmes de perception spatiale et de mécaniques de tension psychologique. Code C++/C# modulaire et optimisé pour des comportements autonomes crédibles.",
+      radar_hint: "[CURSEUR : SIMULER LIGNE DE VUE JOUEUR]",
+      cases_title: "DOSSIERS D'ARCHIVES & PROJETS",
+      inspect_btn: "OUVRIR_DOSSIER",
+      status_verified: "STATUT : VÉRIFIÉ",
+      hover_report: "[OUVRIR_RAPPORT]",
+      stack_title: "ARCHITECTURE TECHNIQUE & PIPELINE",
+      contact_title: "PRÊT À REJOINDRE VOTRE ÉQUIPE",
+      contact_desc:
+        "Actuellement à la recherche d'un stage ou d'une alternance en programmation Gameplay / IA. Contactez-moi directement ou explorez mes dépôts GitHub.",
+      copy_email: "[COPIER_EMAIL]",
+      prob_label: "01 // PROBLEMATIQUE_TECHNIQUE",
+      arch_label: "02 // ARCHITECTURE_SYSTEME",
+      opt_label: "03 // OPTIMISATION_&_TELEMETRIE",
+      repo_btn: "[VOIR_CODE_SUR_GITHUB ↗]",
+      toast_copied: (email) => `> EMAIL COPIÉ DANS LE PRESSE-PAPIERS [${email}]`
+    }
   };
+
+  let currentLang = "en";
+  let activeFilter = "all";
+  let crtEnabled = true;
+  let activeModalKey = null;
 
   const dom = {
-    filters: document.getElementById("project-filters"),
-    grid: document.getElementById("projects-grid"),
-    stack: document.getElementById("stack-grid"),
-    modal: document.getElementById("project-modal"),
-    modalBody: document.getElementById("modal-body"),
+    clock: document.getElementById("hud-clock"),
+    crtOverlay: document.getElementById("crt-overlay"),
+    crtToggle: document.getElementById("crt-toggle"),
+    crtDot: document.getElementById("crt-dot"),
+    langToggle: document.getElementById("lang-toggle"),
+    filtersRow: document.getElementById("filters-row"),
+    projectsGrid: document.getElementById("projects-grid"),
+    stackGrid: document.getElementById("stack-grid"),
+    modal: document.getElementById("case-modal"),
     modalClose: document.getElementById("modal-close"),
-    vhsBtn: document.getElementById("vhs-toggle"),
-    copyBtn: document.getElementById("copy-email-btn"),
-    copyFeedback: document.getElementById("copy-feedback"),
-    radar: document.getElementById("ai-radar-canvas"),
-    radarStatus: document.getElementById("radar-status")
+    modalCaseId: document.getElementById("modal-case-id"),
+    modalEngine: document.getElementById("modal-engine"),
+    modalTitle: document.getElementById("modal-title"),
+    modalProbLabel: document.getElementById("modal-prob-label"),
+    modalArchLabel: document.getElementById("modal-arch-label"),
+    modalOptLabel: document.getElementById("modal-opt-label"),
+    modalProb: document.getElementById("modal-problem"),
+    modalArch: document.getElementById("modal-arch"),
+    modalOpt: document.getElementById("modal-opt"),
+    modalCode: document.getElementById("modal-code"),
+    modalRepoLink: document.getElementById("modal-repo-link"),
+    copyEmailBtn: document.getElementById("copy-email-btn"),
+    toast: document.getElementById("terminal-toast"),
+    toastMessage: document.getElementById("toast-message")
   };
 
+  function t(key) {
+    return TRANSLATIONS[currentLang]?.[key] ?? TRANSLATIONS.en[key];
+  }
+
+  /* --- 1. Clock --- */
+  function updateClock() {
+    if (!dom.clock) return;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    dom.clock.textContent = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  }
+
+  /* --- 2. VHS Overlay --- */
+  function setupCrtToggle() {
+    if (!dom.crtToggle || !dom.crtOverlay) return;
+    dom.crtToggle.addEventListener("click", () => {
+      crtEnabled = !crtEnabled;
+      dom.crtOverlay.classList.toggle("is-off", !crtEnabled);
+      const labelSpan = dom.crtToggle.querySelector("span:last-child");
+      if (labelSpan) labelSpan.textContent = crtEnabled ? "VHS: ON" : "VHS: OFF";
+      if (dom.crtDot) dom.crtDot.classList.toggle("is-off", !crtEnabled);
+    });
+  }
+
+  /* --- 3. Filters --- */
   function renderFilters() {
-    if (!dom.filters) return;
-    dom.filters.innerHTML = "";
+    if (!dom.filtersRow) return;
+    dom.filtersRow.innerHTML = "";
 
     PORTFOLIO_DATA.filters.forEach((f) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn-chip" + (f.id === state.filter ? " is-active" : "");
-      btn.textContent = f.label;
+      btn.className = "filter-btn" + (f.id === activeFilter ? " is-active" : "");
+      btn.textContent = f.label[currentLang] || f.label.en;
       btn.addEventListener("click", () => {
-        state.filter = f.id;
+        activeFilter = f.id;
         renderFilters();
         renderProjects();
+        initCardCanvases();
       });
-      dom.filters.appendChild(btn);
+      dom.filtersRow.appendChild(btn);
     });
   }
 
-  function buildThumb(project) {
-    const wrap = document.createElement("div");
-    wrap.className = "project-card__thumb";
-
-    const code = document.createElement("span");
-    code.className = "project-card__code";
-    code.textContent = project.code;
-    wrap.appendChild(code);
-
-    const status = document.createElement("span");
-    status.className = "project-card__state";
-    status.textContent = project.category.toUpperCase();
-    wrap.appendChild(status);
-
-    if (project.preview?.type === "video") {
-      const vid = document.createElement("video");
-      vid.src = project.preview.src;
-      vid.autoplay = true;
-      vid.loop = true;
-      vid.muted = true;
-      vid.playsInline = true;
-      wrap.appendChild(vid);
-    } else if (project.preview?.type === "image") {
-      const img = document.createElement("img");
-      img.src = project.preview.src;
-      img.alt = project.title;
-      img.loading = "lazy";
-      wrap.appendChild(img);
-    } else {
-      const ph = document.createElement("div");
-      ph.style.cssText =
-        "height:100%;display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center;font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-muted);";
-      ph.textContent = project.preview?.caption || "[SIGNAL_PENDING]";
-      wrap.appendChild(ph);
-    }
-
-    return wrap;
-  }
-
+  /* --- 4. Projects Grid --- */
   function renderProjects() {
-    if (!dom.grid) return;
-    dom.grid.innerHTML = "";
+    if (!dom.projectsGrid) return;
+    dom.projectsGrid.innerHTML = "";
 
-    const items =
-      state.filter === "all"
+    const filtered =
+      activeFilter === "all"
         ? PORTFOLIO_DATA.projects
-        : PORTFOLIO_DATA.projects.filter((p) => p.category === state.filter);
+        : PORTFOLIO_DATA.projects.filter((p) => p.categories.includes(activeFilter));
 
-    items.forEach((p) => {
-      const card = document.createElement("article");
-      card.className = "project-card";
+    filtered.forEach((p, idx) => {
+      const uniqueCanvasId = `${p.canvasId}-${idx}`;
+      const article = document.createElement("article");
+      article.className = "case-card";
 
-      const body = document.createElement("div");
-      body.className = "project-card__body";
+      const titleText = p.title[currentLang] || p.title.en;
+      const summaryText = p.summary[currentLang] || p.summary.en;
 
-      const title = document.createElement("h3");
-      title.className = "project-card__title";
-      title.textContent = p.title;
+      article.innerHTML = `
+        <div>
+          <div class="case-card__top">
+            <span style="color: var(--text-mist); font-weight: 600;">${p.code}</span>
+            <span style="color: ${idx % 2 === 1 ? "var(--accent-eucalyptus)" : "var(--accent-mauve)"};">${p.engineBadge}</span>
+          </div>
 
-      const desc = document.createElement("p");
-      desc.className = "project-card__desc";
-      desc.textContent = p.summary;
+          <div class="case-card__media">
+            <canvas id="${uniqueCanvasId}"></canvas>
+            <div class="case-card__debug-badge">${p.canvasTag}</div>
+            <button type="button" class="case-card__hover-btn" data-open-case="${p.key}">
+              <span class="case-card__hover-pill">${t("hover_report")}</span>
+            </button>
+          </div>
 
-      const tags = document.createElement("ul");
-      tags.className = "tags";
-      p.tech.forEach((t) => {
-        const li = document.createElement("li");
-        li.className = "tag";
-        li.textContent = t;
-        tags.appendChild(li);
+          <div class="case-card__body">
+            <div class="case-card__meta">
+              <span class="case-card__pill">${p.tagLabel}</span>
+              <span>•</span>
+              <a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; text-underline-offset: 2px;">REPO ↗</a>
+            </div>
+
+            <h3 class="case-card__title">${titleText}</h3>
+            <p class="case-card__desc">${summaryText}</p>
+
+            <div class="case-card__tags">
+              ${p.tech.map((tag) => `<span class="case-tag">${tag}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="case-card__foot">
+          <span style="color: rgba(191, 198, 209, 0.7);">${t("status_verified")}</span>
+          <button type="button" class="case-card__inspect" data-open-case="${p.key}">
+            <span>${t("inspect_btn")}</span>
+            <span>→</span>
+          </button>
+        </div>
+      `;
+
+      article.querySelectorAll("[data-open-case]").forEach((btn) => {
+        btn.addEventListener("click", () => openCaseModal(p.key));
       });
 
-      body.append(title, desc, tags);
-
-      const foot = document.createElement("div");
-      foot.className = "project-card__foot";
-
-      const eng = document.createElement("span");
-      eng.textContent = p.engine;
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-chip";
-      btn.textContent = "OPEN_LOG >";
-      btn.addEventListener("click", () => openModal(p));
-
-      foot.append(eng, btn);
-      card.append(buildThumb(p), body, foot);
-      dom.grid.appendChild(card);
+      dom.projectsGrid.appendChild(article);
     });
   }
 
-  function openModal(p) {
-    if (!dom.modal || !dom.modalBody) return;
+  /* --- 5. Stack Grid --- */
+  function renderStack() {
+    if (!dom.stackGrid) return;
+    dom.stackGrid.innerHTML = "";
 
-    const links = [];
-    if (p.links?.itch) {
-      links.push(`<a class="btn-chip" href="${p.links.itch}" target="_blank" rel="noopener noreferrer">ITCH.IO</a>`);
-    }
-    if (p.links?.repo) {
-      links.push(`<a class="btn-chip" href="${p.links.repo}" target="_blank" rel="noopener noreferrer">GITHUB</a>`);
-    }
+    PORTFOLIO_DATA.stackColumns.forEach((col) => {
+      const card = document.createElement("div");
+      card.className = `stack-card stack-card--${col.tone}`;
 
-    dom.modalBody.innerHTML = `
-      <div class="modal__head">
-        <div>
-          <p class="eyebrow" style="margin-bottom:4px;">${p.code} // ${p.year}</p>
-          <h3 style="font-family:var(--font-mono);font-size:var(--text-xl);">${p.title}</h3>
+      card.innerHTML = `
+        <div class="stack-card__head">
+          <span style="font-size: 0.75rem; font-weight: 600; color: ${col.kickerColor};">${col.kicker}</span>
+          <span style="font-size: 0.625rem; color: var(--text-moonlight);">${col.badge}</span>
         </div>
-        <div style="display:flex;gap:8px;">${links.join("")}</div>
-      </div>
-      <div class="modal__block">
-        <h4>[01 // TECHNICAL_CHALLENGE]</h4>
-        <p>${p.details.problem}</p>
-      </div>
-      <div class="modal__block">
-        <h4>[02 // SYSTEM_ARCHITECTURE]</h4>
-        <p>${p.details.architecture}</p>
-      </div>
-      <div class="modal__block">
-        <h4>[03 // OPTIMIZATION_NOTES]</h4>
-        <p>${p.details.optimization}</p>
-      </div>
-    `;
+        <ul class="stack-list">
+          ${col.items
+            .map(
+              (item) => `
+            <li class="stack-item">
+              <span style="color: var(--text-mist); font-weight: 500;">${item.name}</span>
+              <span style="font-size: 0.75rem; color: ${item.metaColor};">${item.meta}</span>
+            </li>
+          `
+            )
+            .join("")}
+        </ul>
+      `;
 
+      dom.stackGrid.appendChild(card);
+    });
+  }
+
+  /* --- 6. Modal --- */
+  function fillModalContent(project) {
+    if (!project) return;
+    dom.modalCaseId.textContent = `INCIDENT_REPORT // ${project.code.split("//")[0].trim()}`;
+    dom.modalEngine.textContent = project.reportEngine;
+    dom.modalTitle.textContent = project.title[currentLang] || project.title.en;
+    dom.modalProbLabel.textContent = t("prob_label");
+    dom.modalArchLabel.textContent = t("arch_label");
+    dom.modalOptLabel.textContent = t("opt_label");
+    dom.modalProb.textContent = project.problem[currentLang] || project.problem.en;
+    dom.modalArch.textContent = project.architecture[currentLang] || project.architecture.en;
+    dom.modalOpt.textContent = project.optimization[currentLang] || project.optimization.en;
+    dom.modalCode.textContent = project.codeExcerpt;
+    dom.modalRepoLink.textContent = t("repo_btn");
+    dom.modalRepoLink.href = project.repoUrl;
+  }
+
+  function openCaseModal(caseKey) {
+    const project = PORTFOLIO_DATA.projects.find((p) => p.key === caseKey);
+    if (!project || !dom.modal) return;
+    activeModalKey = caseKey;
+    fillModalContent(project);
     dom.modal.classList.add("is-open");
     dom.modal.setAttribute("aria-hidden", "false");
   }
 
-  function closeModal() {
+  function closeCaseModal() {
     if (!dom.modal) return;
+    activeModalKey = null;
     dom.modal.classList.remove("is-open");
     dom.modal.setAttribute("aria-hidden", "true");
   }
 
-  function renderStack() {
-    if (!dom.stack) return;
-    dom.stack.innerHTML = "";
-
-    PORTFOLIO_DATA.stackGroups.forEach((g) => {
-      const card = document.createElement("div");
-      card.className = "panel-card";
-
-      const h3 = document.createElement("h3");
-      h3.className = "panel-card__title";
-      h3.textContent = g.title;
-
-      const ul = document.createElement("ul");
-      g.items.forEach((item) => {
-        const li = document.createElement("li");
-        li.textContent = `> ${item}`;
-        ul.appendChild(li);
-      });
-
-      card.append(h3, ul);
-      dom.stack.appendChild(card);
+  /* --- 7. Language Switch --- */
+  function applyLanguage() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      const val = t(key);
+      if (typeof val === "string") el.textContent = val;
     });
+    renderFilters();
+    renderProjects();
+    initCardCanvases();
+    if (activeModalKey) {
+      const proj = PORTFOLIO_DATA.projects.find((p) => p.key === activeModalKey);
+      fillModalContent(proj);
+    }
   }
 
-  function setupEvents() {
-    dom.vhsBtn?.addEventListener("click", () => {
-      state.vhs = !state.vhs;
-      document.body.classList.toggle("vhs-off", !state.vhs);
-      dom.vhsBtn.textContent = state.vhs ? "VHS: ON" : "VHS: OFF";
-      dom.vhsBtn.classList.toggle("is-active", state.vhs);
-    });
-
-    dom.copyBtn?.addEventListener("click", async () => {
-      const mail = PORTFOLIO_DATA.profile.email;
+  /* --- 8. Copy Email & Toast --- */
+  function setupCopyEmail() {
+    if (!dom.copyEmailBtn) return;
+    dom.copyEmailBtn.addEventListener("click", async () => {
+      const email = PORTFOLIO_DATA.profile.email;
       try {
-        await navigator.clipboard.writeText(mail);
-        if (dom.copyFeedback) dom.copyFeedback.textContent = `> COPIED: ${mail}`;
+        await navigator.clipboard.writeText(email);
       } catch {
-        if (dom.copyFeedback) dom.copyFeedback.textContent = `> ${mail}`;
+        const tmp = document.createElement("input");
+        tmp.value = email;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+
+      if (dom.toast && dom.toastMessage) {
+        dom.toastMessage.textContent = t("toast_copied")(email);
+        dom.toast.classList.add("is-visible");
+        setTimeout(() => dom.toast.classList.remove("is-visible"), 3000);
       }
     });
-
-    dom.modalClose?.addEventListener("click", closeModal);
-    dom.modal?.addEventListener("click", (e) => {
-      if (e.target === dom.modal) closeModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
-    });
   }
 
-  function setupRadar() {
-    const canvas = dom.radar;
+  /* --- 9. Hero Radar Canvas --- */
+  function initHeroRadar() {
+    const canvas = document.getElementById("hero-ai-canvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    ctx.scale(dpr, dpr);
+    let width = 0;
+    let height = 0;
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      width = canvas.width = Math.max(1, rect.width);
+      height = canvas.height = Math.max(1, rect.height);
+    }
+    resize();
+    window.addEventListener("resize", resize);
 
-    const w = rect.width;
-    const h = rect.height;
+    const player = { x: 0.72, y: 0.55 };
+    const stalker = { x: 0.25, y: 0.45, angle: 0 };
+    const obstacle = { x: 0.48, y: 0.35, w: 0.06, h: 0.32 };
 
-    const target = { x: w * 0.75, y: h * 0.5 };
-    const ai = { x: w * 0.2, y: h * 0.5, speed: 0.9 };
-    const wall = { x: w * 0.48, y: h * 0.16, width: 10, height: h * 0.68 };
-
-    canvas.addEventListener("pointermove", (e) => {
-      const r = canvas.getBoundingClientRect();
-      target.x = e.clientX - r.left;
-      target.y = e.clientY - r.top;
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      player.x = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+      player.y = Math.max(0.12, Math.min(0.88, (e.clientY - rect.top) / rect.height));
     });
 
-    function blocked(x1, y1, x2, y2) {
-      for (let i = 0; i <= 24; i++) {
-        const t = i / 24;
-        const px = x1 + (x2 - x1) * t;
-        const py = y1 + (y2 - y1) * t;
-        if (px >= wall.x && px <= wall.x + wall.width && py >= wall.y && py <= wall.y + wall.height) {
-          return true;
-        }
+    canvas.addEventListener(
+      "touchmove",
+      (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        player.x = Math.max(0.08, Math.min(0.92, (touch.clientX - rect.left) / rect.width));
+        player.y = Math.max(0.12, Math.min(0.88, (touch.clientY - rect.top) / rect.height));
+      },
+      { passive: true }
+    );
+
+    function lineIntersectsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
+      function segSeg(ax, ay, bx, by, cx, cy, dx, dy) {
+        const denom = (dy - cy) * (bx - ax) - (dx - cx) * (by - ay);
+        if (denom === 0) return false;
+        const uA = ((dx - cx) * (ay - cy) - (dy - cy) * (ax - cx)) / denom;
+        const uB = ((bx - ax) * (ay - cy) - (by - ay) * (ax - cx)) / denom;
+        return uA >= 0 && uA <= 1 && uB >= 0 && uB <= 1;
       }
-      return false;
+      return (
+        segSeg(x1, y1, x2, y2, rx, ry, rx + rw, ry) ||
+        segSeg(x1, y1, x2, y2, rx + rw, ry, rx + rw, ry + rh) ||
+        segSeg(x1, y1, x2, y2, rx, ry + rh, rx + rw, ry + rh) ||
+        segSeg(x1, y1, x2, y2, rx, ry, rx, ry + rh)
+      );
     }
 
     function loop() {
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, width, height);
 
-      ctx.strokeStyle = "rgba(191, 198, 209, 0.08)";
+      ctx.strokeStyle = "rgba(63, 66, 71, 0.25)";
       ctx.lineWidth = 1;
-      for (let x = 0; x < w; x += 24) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      for (let x = 0; x < width; x += 24) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
       }
-      for (let y = 0; y < h; y += 24) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      for (let y = 0; y < height; y += 24) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
       }
 
-      const isBlocked = blocked(ai.x, ai.y, target.x, target.y);
-      const dx = target.x - ai.x;
-      const dy = target.y - ai.y;
+      const px = player.x * width;
+      const py = player.y * height;
+      const sx = stalker.x * width;
+      const sy = stalker.y * height;
+      const ox = obstacle.x * width;
+      const oy = obstacle.y * height;
+      const ow = obstacle.w * width;
+      const oh = obstacle.h * height;
+
+      ctx.fillStyle = "#2A2D31";
+      ctx.strokeStyle = "#6A5A74";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(ox, oy, ow, oh);
+      ctx.strokeRect(ox, oy, ow, oh);
+
+      const occluded = lineIntersectsRect(sx, sy, px, py, ox, oy, ow, oh);
+      const dx = px - sx;
+      const dy = py - sy;
       const dist = Math.hypot(dx, dy);
+      stalker.angle = Math.atan2(dy, dx);
 
-      let label = "FROZEN [IN_SIGHT]";
-      if (isBlocked && dist > 18) {
-        ai.x += (dx / dist) * ai.speed;
-        ai.y += (dy / dist) * ai.speed;
-        label = "STALKING [OCCLUDED]";
+      if (!occluded && dist > 26) {
+        stalker.x += (dx / dist) * 0.0022;
+        stalker.y += (dy / dist) * 0.0022;
       }
 
       ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = isBlocked ? "rgba(106, 90, 116, 0.6)" : "rgba(85, 107, 94, 0.75)";
+      ctx.translate(sx, sy);
+      ctx.rotate(stalker.angle);
+      const grad = ctx.createRadialGradient(0, 0, 5, 0, 0, 120);
+      if (!occluded) {
+        grad.addColorStop(0, "rgba(106, 90, 116, 0.45)");
+        grad.addColorStop(1, "rgba(106, 90, 116, 0)");
+      } else {
+        grad.addColorStop(0, "rgba(85, 107, 94, 0.32)");
+        grad.addColorStop(1, "rgba(85, 107, 94, 0)");
+      }
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(ai.x, ai.y);
-      ctx.lineTo(target.x, target.y);
-      ctx.stroke();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 120, -0.38, 0.38);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
 
-      ctx.fillStyle = "#3F4247";
-      ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
-
-      ctx.fillStyle = isBlocked ? "#6A5A74" : "#556B5E";
       ctx.beginPath();
-      ctx.arc(ai.x, ai.y, 7, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.setLineDash([4, 4]);
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(px, py);
+      ctx.strokeStyle = occluded ? "rgba(85, 107, 94, 0.6)" : "rgba(239, 68, 68, 0.75)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
 
+      ctx.fillStyle = occluded ? "#556B5E" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+      ctx.fill();
       ctx.strokeStyle = "#F2F3F5";
       ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(target.x, target.y, 6, 0, Math.PI * 2);
       ctx.stroke();
 
-      if (dom.radarStatus) dom.radarStatus.textContent = label;
+      ctx.fillStyle = "#F2F3F5";
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const stateLabel = document.getElementById("radar-state-label");
+      const losLabel = document.getElementById("radar-los");
+      const distLabel = document.getElementById("radar-dist");
+      const tensionLabel = document.getElementById("radar-tension");
+
+      if (stateLabel && losLabel && distLabel && tensionLabel) {
+        stateLabel.textContent = occluded ? "STATE: DORMANT" : "STATE: HUNTING";
+        stateLabel.className = "radar-state " + (occluded ? "is-dormant" : "is-hunting");
+        losLabel.textContent = occluded ? "OCCLUDED" : "IN_FRUSTUM";
+        distLabel.textContent = `DIST: ${(dist * 0.08).toFixed(1)}m`;
+        const tension = Math.min(99, Math.max(18, Math.round(100 - (dist / Math.max(1, width)) * 90)));
+        tensionLabel.textContent = `${tension}%`;
+      }
+
       requestAnimationFrame(loop);
     }
-
     loop();
   }
+
+  /* --- 10. Card Canvases --- */
+  function animateCard(canvas, mode) {
+    if (!canvas || !canvas.parentElement) return;
+    const ctx = canvas.getContext("2d");
+    let t = Math.random() * 10;
+
+    function frame() {
+      if (!canvas.isConnected) return;
+      canvas.width = Math.max(1, canvas.parentElement.clientWidth);
+      canvas.height = Math.max(1, canvas.parentElement.clientHeight);
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      t += mode === "fog" ? 0.015 : 0.025;
+
+      if (mode === "frustum") {
+        const sweep = Math.sin(t) * 0.45;
+        ctx.save();
+        ctx.translate(w * 0.22, h * 0.55);
+        ctx.rotate(sweep);
+        ctx.fillStyle = "rgba(85, 107, 94, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, w * 0.58, -0.35, 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#556B5E";
+        ctx.stroke();
+        ctx.restore();
+
+        const inCone = Math.abs(sweep) < 0.22;
+        ctx.fillStyle = inCone ? "#ef4444" : "#6A5A74";
+        ctx.beginPath();
+        ctx.arc(w * 0.72, h * 0.55, inCone ? 7 : 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (mode === "grid") {
+        const cols = 7;
+        const rows = 4;
+        for (let i = 0; i < cols; i++) {
+          for (let j = 0; j < rows; j++) {
+            const x = (i + 1) * (w / (cols + 1));
+            const y = (j + 1) * (h / (rows + 1));
+            const score = (Math.sin(t + i * 0.8 + j) + 1) * 0.5;
+            ctx.fillStyle = score > 0.75 ? "#556B5E" : score > 0.4 ? "#4C3D5A" : "#2A2D31";
+            ctx.beginPath();
+            ctx.arc(x, y, 3 + score * 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else {
+        for (let layer = 0; layer < 4; layer++) {
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 12) {
+            const y = h * (0.45 + layer * 0.12) + Math.sin(x * 0.015 + t + layer) * 14;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fillStyle = layer % 2 === 0 ? "rgba(30, 45, 36, 0.7)" : "rgba(26, 20, 29, 0.8)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(191, 198, 209, 0.25)";
+          ctx.stroke();
+        }
+        const fogGrad = ctx.createLinearGradient(0, h * 0.4, 0, h);
+        fogGrad.addColorStop(0, "rgba(214, 219, 225, 0)");
+        fogGrad.addColorStop(1, "rgba(214, 219, 225, 0.22)");
+        ctx.fillStyle = fogGrad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      requestAnimationFrame(frame);
+    }
+    frame();
+  }
+
+  function initCardCanvases() {
+    document.querySelectorAll('[id^="card-canvas-"]').forEach((c) => {
+      if (c.id.startsWith("card-canvas-1")) animateCard(c, "frustum");
+      else if (c.id.startsWith("card-canvas-2")) animateCard(c, "grid");
+      else animateCard(c, "fog");
+    });
+  }
+
+  /* --- Init --- */
+  updateClock();
+  setInterval(updateClock, 1000);
+  setupCrtToggle();
+  setupCopyEmail();
+
+  dom.langToggle?.addEventListener("click", () => {
+    currentLang = currentLang === "en" ? "fr" : "en";
+    applyLanguage();
+  });
+
+  dom.modalClose?.addEventListener("click", closeCaseModal);
+  dom.modal?.addEventListener("click", (e) => {
+    if (e.target === dom.modal) closeCaseModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && dom.modal?.classList.contains("is-open")) {
+      closeCaseModal();
+    }
+  });
 
   renderFilters();
   renderProjects();
   renderStack();
-  setupEvents();
-  setupRadar();
+
+  window.addEventListener("load", () => {
+    initHeroRadar();
+    initCardCanvases();
+  });
 })();

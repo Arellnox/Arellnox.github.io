@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARELLNOX — Gameplay AI Programmer</title>
+  <title>ARELLNOX // Gameplay AI Programmer — Case Archive</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600&family=VT323&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=VT323&display=swap"
     rel="stylesheet"
   />
 
@@ -18,111 +18,250 @@
   <link rel="stylesheet" href="css/layout.css" />
 </head>
 <body>
-  <div class="vhs-overlay" aria-hidden="true"></div>
-  <div class="vhs-grain" aria-hidden="true"></div>
+  <!-- VHS / CRT Overlay -->
+  <div id="crt-overlay" class="crt-overlay" aria-hidden="true">
+    <div class="crt-scanlines"></div>
+    <div class="vhs-grain"></div>
+    <div class="crt-vignette"></div>
+  </div>
 
+  <!-- Top Surveillance HUD -->
   <header class="topbar">
     <div class="container topbar__inner">
-      <a href="#top" class="topbar__brand">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>CASE_FILE // ARELLNOX</span>
-      </a>
+      <div class="topbar__left">
+        <div class="rec-pill">
+          <span class="rec-dot"></span>
+          <span>REC</span>
+        </div>
+        <span class="topbar__case">[CASE_FILE: ARELLNOX]</span>
+        <span class="topbar__chapter">// CH_01_PORTFOLIO</span>
+      </div>
 
-      <nav class="topbar__controls" aria-label="Navigation">
-        <a href="#projects" class="btn-chip">LOGS</a>
-        <a href="#stack" class="btn-chip">STACK</a>
-        <a href="#contact" class="btn-chip">CONTACT</a>
-        <button id="vhs-toggle" type="button" class="btn-chip is-active">VHS: ON</button>
-      </nav>
+      <div class="topbar__clock">
+        <span style="color: var(--accent-eucalyptus);">CAM-A</span>
+        <span id="hud-clock" style="letter-spacing: 0.08em; color: var(--text-cool);">0000-00-00 00:00:00</span>
+      </div>
+
+      <div class="topbar__right">
+        <nav class="topbar__nav" aria-label="Primary">
+          <a href="#cases">[01_CASES]</a>
+          <a href="#stack">[02_SYSTEMS]</a>
+          <a href="#contact">[03_SIGNAL]</a>
+        </nav>
+
+        <button id="lang-toggle" type="button" class="btn-hud" title="Switch Language">EN/FR</button>
+
+        <button id="crt-toggle" type="button" class="btn-vhs" title="Toggle VHS/CRT Scanlines">
+          <span id="crt-dot" class="vhs-dot"></span>
+          <span>VHS: ON</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="container hero__grid">
+  <main class="container main-wrap tactical-grid">
+    <!-- Hero Dossier -->
+    <section class="hero-dossier">
+      <div class="hero-dossier__bar">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: var(--accent-eucalyptus);">▶</span>
+          <span>SUBJECT_IDENTIFICATION // PORTFOLIO_BUILD_v2.6</span>
+        </div>
+        <div class="status-pill">
+          <span class="status-pill__dot status-pulse"></span>
+          <span data-i18n="status_badge">[STATUS: OPEN FOR INTERNSHIP / WORK-STUDY]</span>
+        </div>
+      </div>
+
+      <div class="hero-dossier__grid">
+        <div class="hero-dossier__left">
+          <div>
+            <p class="hero-overline" data-i18n="hero_overline">// GAMEPLAY &amp; ARTIFICIAL INTELLIGENCE ENGINEERING</p>
+            <h1 class="hero-title vhs-glitch-hover">ARELLNOX</h1>
+            <h2 class="hero-role" data-i18n="hero_role">Gameplay AI Programmer — C++ / C# (Unreal Engine &amp; Unity)</h2>
+          </div>
+
+          <p class="hero-bio" data-i18n="hero_bio">
+            Designing reactive, atmospheric AI architectures, spatial perception systems, and tension-driven gameplay mechanics. Focused on clean, decoupled C++/C# codebases that give autonomous agents believable behavior under strict frame budgets.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#cases" class="btn-action-primary">
+              <span>[ACCESS_CASE_FILES]</span>
+              <span>↓</span>
+            </a>
+            <a href="https://github.com/Arellnox" target="_blank" rel="noopener noreferrer" class="btn-action-purple">
+              <svg style="width: 1rem; height: 1rem; fill: currentColor;" viewBox="0 0 24 24">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              <span>GITHUB // Arellnox</span>
+            </a>
+            <a href="#contact" class="btn-action-ghost">
+              <span>&gt; PING_CONTACT</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-dossier__right">
+          <div class="radar-panel">
+            <div class="radar-panel__top">
+              <span class="radar-panel__title">
+                <span class="radar-panel__dot"></span>
+                <span>AI_PERCEPTION_DEBUG.EXE</span>
+              </span>
+              <span id="radar-state-label" class="radar-state is-dormant">STATE: DORMANT</span>
+            </div>
+
+            <div class="radar-screen">
+              <canvas id="hero-ai-canvas"></canvas>
+              <div class="radar-overlay-bar">
+                <span data-i18n="radar_hint">[MOVE CURSOR: SIMULATE PLAYER LOS]</span>
+                <span id="radar-dist">DIST: 14.2m</span>
+              </div>
+            </div>
+
+            <div class="radar-metrics">
+              <div class="radar-metric">
+                <span class="radar-metric__label">FRUSTUM</span>
+                <span id="radar-los" style="color: var(--text-mist); font-weight: 600;">OCCLUDED</span>
+              </div>
+              <div class="radar-metric">
+                <span class="radar-metric__label">TICK_RATE</span>
+                <span style="color: var(--accent-eucalyptus); font-weight: 600;">60 Hz</span>
+              </div>
+              <div class="radar-metric">
+                <span class="radar-metric__label">TENSION</span>
+                <span id="radar-tension" style="color: var(--accent-mauve); font-weight: 600;">74%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 01: Case Files -->
+    <section id="cases" class="section-block">
+      <div class="section-header">
         <div>
-          <p class="eyebrow">[STATUS: OPEN TO INTERNSHIP / ALTERNANCE // PARIS, FR]</p>
-          <h1 class="hero__title">GAMEPLAY AI PROGRAMMER</h1>
-          <p class="hero__subtitle">
-            Conception de systèmes d'IA orientés gameplay, comportements réactifs et outils de debug
-            en <strong>C++ (Unreal Engine)</strong> et <strong>C# (Unity)</strong>. Approche pragmatique,
-            modulaire et pensée pour la production.
-          </p>
-          <div class="hero__actions">
-            <a href="#projects" class="btn-primary">OPEN_INCIDENT_LOGS &gt;</a>
-            <a href="https://github.com/Arellnox" target="_blank" rel="noopener noreferrer" class="btn-chip">GITHUB</a>
-            <a href="https://arellnox.itch.io" target="_blank" rel="noopener noreferrer" class="btn-chip">ITCH.IO</a>
-          </div>
+          <span class="section-kicker" style="color: var(--accent-eucalyptus);">// ARCHIVE_DIRECTORY_01</span>
+          <h2 class="section-title" data-i18n="cases_title">EVIDENCE &amp; CASE FILES</h2>
         </div>
-
-        <aside class="radar-box" aria-label="Simulateur IA ligne de vue">
-          <div class="radar-box__top">
-            <span>AI_RADAR // LOS_SIM</span>
-            <span id="radar-status">FROZEN [IN_SIGHT]</span>
-          </div>
-          <canvas id="ai-radar-canvas" class="radar-box__canvas"></canvas>
-          <p class="radar-box__hint">
-            &gt; Déplace ton curseur : l'IA avance quand la ligne de vue est bloquée par le mur.
-          </p>
-        </aside>
+        <div id="filters-row" class="filters-row" role="tablist"></div>
       </div>
+
+      <div id="projects-grid" class="cases-grid"></div>
     </section>
 
-    <section id="projects" class="section">
-      <div class="container">
-        <div class="section__head">
-          <div>
-            <p class="eyebrow">[ARCHIVES_01..03]</p>
-            <h2 class="section__title">INCIDENT LOGS &amp; SYSTEMS</h2>
-          </div>
-          <div id="project-filters" class="filters" role="group" aria-label="Filtres projets"></div>
+    <!-- Section 02: Stack -->
+    <section id="stack" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker" style="color: var(--accent-mauve);">// SYSTEM_SPECIFICATIONS_02</span>
+          <h2 class="section-title" data-i18n="stack_title">TECHNICAL CAPABILITIES &amp; PIPELINE</h2>
         </div>
-        <div id="projects-grid" class="projects-grid"></div>
       </div>
+
+      <div id="stack-grid" class="stack-grid"></div>
     </section>
 
-    <section id="stack" class="section">
-      <div class="container">
-        <div class="section__head">
-          <div>
-            <p class="eyebrow">[ENVIRONMENT_CONFIG]</p>
-            <h2 class="section__title">TECH STACK &amp; PIPELINE</h2>
-          </div>
+    <!-- Section 03: Contact -->
+    <section id="contact" class="contact-box">
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-eucalyptus); display: flex; align-items: center; gap: 0.5rem;">
+          <span style="width: 8px; height: 8px; border-radius: 9999px; background-color: var(--accent-eucalyptus); display: inline-block;"></span>
+          <span>[END_OF_TAPE // ESTABLISH_CONNECTION]</span>
         </div>
-        <div id="stack-grid" class="stack-grid"></div>
+        <h2 style="margin: 0; font-family: var(--font-vhs); font-size: clamp(2rem, 3.5vw, 2.5rem); line-height: 1.05; letter-spacing: 0.03em; color: var(--text-mist);" data-i18n="contact_title">
+          READY TO DEPLOY ON YOUR TEAM
+        </h2>
+        <p style="margin: 0; max-width: 36rem; font-size: 0.875rem; color: rgba(214, 219, 225, 0.85);" data-i18n="contact_desc">
+          Currently seeking a Gameplay / AI Programming internship or work-study opportunity. Reach out directly via email or inspect my repositories.
+        </p>
       </div>
-    </section>
 
-    <section id="contact" class="section">
-      <div class="container">
-        <div class="panel-card">
-          <p class="eyebrow">[DIRECT_COMMS]</p>
-          <h2 class="section__title" style="margin-bottom: 0.75rem;">CONTACT &amp; OPPORTUNITIES</h2>
-          <p class="project-card__desc">
-            Disponible pour échanger autour d'un stage, d'une alternance ou d'un projet technique en Gameplay AI.
-          </p>
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
-            <button id="copy-email-btn" type="button" class="btn-primary">COPY_EMAIL_ADDRESS</button>
-            <span id="copy-feedback" style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted);"></span>
-          </div>
-        </div>
+      <div class="contact-actions">
+        <button id="copy-email-btn" type="button" class="btn-action-primary" style="justify-content: center; padding: 0.75rem 1rem;">
+          <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+          </svg>
+          <span data-i18n="copy_email">[COPY_EMAIL]</span>
+        </button>
+
+        <a href="https://github.com/Arellnox" target="_blank" rel="noopener noreferrer" class="btn-action-ghost" style="justify-content: center; padding: 0.75rem 1rem; color: var(--text-mist); gap: 0.5rem;">
+          <span>GITHUB</span>
+          <span>↗</span>
+        </a>
+
+        <a href="https://itch.io" target="_blank" rel="noopener noreferrer" class="btn-action-purple" style="justify-content: center; padding: 0.75rem 1rem;">
+          <span>ITCH.IO</span>
+          <span>↗</span>
+        </a>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="container" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;">
-      <span>ARELLNOX // GAMEPLAY AI PORTFOLIO</span>
-      <span>UNREAL ENGINE · UNITY · C++ · C#</span>
+    <div class="container footer__inner">
+      <span>© 2026 ARELLNOX // GAMEPLAY AI PROGRAMMER</span>
+      <span style="font-size: 0.6875rem; color: rgba(191, 198, 209, 0.5);">BUILT FOR GITHUB PAGES // LOW-LATENCY STATIC ARCHIVE</span>
     </div>
   </footer>
 
-  <div id="project-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
-    <div class="modal__box">
-      <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
-        <button id="modal-close" type="button" class="btn-chip">[ESC] CLOSE_LOG</button>
+  <!-- Modal -->
+  <div id="case-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="width: 8px; height: 8px; border-radius: 9999px; background-color: var(--accent-eucalyptus); display: inline-block;"></span>
+          <span id="modal-case-id" style="color: var(--text-mist); font-weight: 700;">INCIDENT_REPORT // CASE_#01</span>
+        </div>
+        <button id="modal-close" type="button" class="btn-hud">[ESC / CLOSE]</button>
       </div>
-      <div id="modal-body"></div>
+
+      <div class="modal-body">
+        <div>
+          <span id="modal-engine" style="display: inline-block; padding: 0.125rem 0.625rem; border-radius: var(--radius-sm); background-color: var(--bg-forest); color: var(--accent-eucalyptus); border: 1px solid rgba(67, 91, 70, 0.5); font-family: var(--font-mono); font-size: 0.75rem; margin-bottom: 0.5rem;">
+            UNITY / C#
+          </span>
+          <h3 id="modal-title" style="margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text-mist);"></h3>
+        </div>
+
+        <div class="modal-section">
+          <h4 id="modal-prob-label" style="color: var(--accent-mauve);">01 // TECHNICAL_PROBLEM</h4>
+          <p id="modal-problem"></p>
+        </div>
+
+        <div class="modal-section">
+          <h4 id="modal-arch-label" style="color: var(--accent-eucalyptus);">02 // SYSTEM_ARCHITECTURE</h4>
+          <p id="modal-arch"></p>
+        </div>
+
+        <div class="modal-section">
+          <h4 id="modal-opt-label" style="color: var(--text-moonlight);">03 // OPTIMIZATION_&amp;_TELEMETRY</h4>
+          <p id="modal-opt"></p>
+        </div>
+
+        <div class="modal-code">
+          <div style="font-size: 0.625rem; color: rgba(191, 198, 209, 0.6); margin-bottom: 0.375rem; padding-bottom: 0.25rem; border-bottom: 1px solid rgba(63, 66, 71, 0.5);">
+            // CORE_LOGIC_EXCERPT
+          </div>
+          <pre id="modal-code"></pre>
+        </div>
+
+        <div style="padding-top: 0.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem;">
+          <a id="modal-repo-link" href="https://github.com/Arellnox" target="_blank" rel="noopener noreferrer" class="btn-action-primary">
+            [VIEW_SOURCE_ON_GITHUB ↗]
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="terminal-toast" class="toast" aria-live="polite">
+    <div class="toast__box">
+      <span style="width: 8px; height: 8px; border-radius: 9999px; background-color: #34d399; display: inline-block;"></span>
+      <span id="toast-message"></span>
     </div>
   </div>
 

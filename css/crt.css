@@ -1,57 +1,74 @@
 /* ==========================================================================
-   VHS / CRT OVERLAY — FEARS TO FATHOM / CHILLA'S ART ATMOSPHERE
+   VHS / CRT OVERLAYS & ANIMATIONS
    ========================================================================== */
 
-.vhs-overlay {
+.crt-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
   pointer-events: none;
   opacity: 1;
-  transition: opacity var(--duration-base) var(--ease-snappy);
+  transition: opacity 0.3s ease;
 }
 
-body.vhs-off .vhs-overlay,
-body.vhs-off .vhs-grain {
+.crt-overlay.is-off {
   opacity: 0;
-  animation: none;
 }
 
-.vhs-overlay::before {
-  content: "";
+.crt-scanlines {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(242, 243, 245, 0) 0px,
-    rgba(242, 243, 245, 0) 2px,
-    rgba(0, 0, 0, var(--vhs-scanline-opacity)) 3px,
-    rgba(0, 0, 0, var(--vhs-scanline-opacity)) 4px
-  );
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+  background-size: 100% 3px, 6px 100%;
 }
 
-.vhs-overlay::after {
-  content: "";
+.crt-vignette {
   position: absolute;
   inset: 0;
-  box-shadow: var(--vhs-vignette);
+  background: radial-gradient(circle at center, transparent 58%, rgba(10, 12, 13, 0.68) 100%);
+}
+
+@keyframes grainShift {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-1%, 1%); }
+  40% { transform: translate(1%, -1%); }
+  60% { transform: translate(-1%, -1%); }
+  80% { transform: translate(1%, 1%); }
 }
 
 .vhs-grain {
-  position: fixed;
-  inset: -15%;
-  z-index: var(--z-overlay);
-  pointer-events: none;
-  opacity: var(--vhs-grain-opacity);
-  background-image: radial-gradient(rgba(214, 219, 225, 0.45) 1px, transparent 0);
-  background-size: 3px 3px;
-  animation: vhs-noise 0.25s steps(2) infinite;
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
+  animation: grainShift 0.45s steps(2) infinite;
 }
 
-@keyframes vhs-noise {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(-1%, 1%); }
-  50% { transform: translate(1%, -1%); }
-  75% { transform: translate(-1%, -1%); }
-  100% { transform: translate(1%, 1%); }
+@keyframes recPulse {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+.rec-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+  animation: recPulse 1.4s infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.status-pulse {
+  animation: statusPulse 1.8s infinite;
+}
+
+.vhs-glitch-hover:hover {
+  text-shadow: -1.5px 0 rgba(106, 90, 116, 0.85), 1.5px 0 rgba(85, 107, 94, 0.85);
 }
