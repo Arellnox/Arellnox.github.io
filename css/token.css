@@ -1,0 +1,97 @@
+/* ==========================================================================
+   DESIGN TOKENS — ARELLNOX PORTFOLIO
+   Palette: Charcoal/Silver + Dark Green + Aubergine Purple
+   ========================================================================== */
+
+:root {
+  /* --- Couleurs : Base (Charcoal & Silver) --- */
+  --color-charcoal: #181A1D;
+  --color-graphite: #2A2D31;
+  --color-slate-grey: #3F4247;
+  --color-moonlight-silver: #BFC6D1;
+  --color-cool-silver: #D6DBE1;
+  --color-mist: #F2F3F5;
+
+  /* --- Couleurs : Accent Vert Sombre --- */
+  --color-forest-green: #0F1A14;
+  --color-pine-green: #1E2D24;
+  --color-moss-green: #2F3F2E;
+  --color-deep-sage: #435B46;
+  --color-eucalyptus: #556B5E;
+
+  /* --- Couleurs : Accent Violet Aubergine --- */
+  --color-deep-aubergine: #1A141D;
+  --color-aubergine-purple: #2B1E34;
+  --color-muted-purple: #3D2F4A;
+  --color-dusty-purple: #4C3D5A;
+  --color-mauve-grey: #6A5A74;
+
+  /* --- Rôles Sémantiques (Fonds & Surfaces) --- */
+  --bg-primary: var(--color-charcoal);
+  --bg-secondary: var(--color-forest-green);
+  --surface-card: var(--color-graphite);
+  --surface-elevated: var(--color-deep-aubergine);
+  --surface-panel: var(--color-pine-green);
+
+  /* --- Rôles Sémantiques (Texte & Bordures) --- */
+  --text-primary: var(--color-mist);
+  --text-secondary: var(--color-cool-silver);
+  --text-muted: var(--color-moonlight-silver);
+  --border-subtle: var(--color-slate-grey);
+  --border-accent: var(--color-muted-purple);
+
+  /* --- Accents & États --- */
+  --accent-primary: var(--color-eucalyptus);
+  --accent-secondary: var(--color-dusty-purple);
+  --accent-highlight: var(--color-mauve-grey);
+  --status-active: var(--color-deep-sage);
+  --focus-ring: var(--color-moonlight-silver);
+
+  /* --- Typographie --- */
+  --font-display: "VT323", "JetBrains Mono", monospace;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", monospace;
+  --font-sans: "Space Grotesk", "Inter", system-ui, sans-serif;
+
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.25rem;    /* 20px */
+  --text-xl: 1.5rem;     /* 24px */
+  --text-2xl: 2.25rem;   /* 36px */
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.6;
+  --tracking-wide: 0.08em;
+
+  /* --- Espacements & Rayons --- */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-12: 3rem;    /* 48px */
+
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --container-max: 1120px;
+
+  /* --- Ombres & Effets VHS / CRT --- */
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --glow-accent: 0 0 12px rgba(85, 107, 94, 0.25);
+  --vhs-scanline-opacity: 0.04;
+  --vhs-grain-opacity: 0.035;
+  --vhs-vignette: inset 0 0 90px rgba(0, 0, 0, 0.65);
+
+  /* --- Transitions & Z-Index --- */
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+
+  --z-base: 1;
+  --z-overlay: 50;
+  --z-header: 80;
+  --z-modal: 100;
+}
