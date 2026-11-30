@@ -4,7 +4,7 @@
 
 const PORTFOLIO_DATA = {
   profile: {
-    alias: "ARELLNOX",
+    alias: "JANELLE GRUMIAUX-KAPAHOU KENMOE",
     role: "Gameplay AI Programmer",
     stackSummary: "C++ / C# — Unreal Engine & Unity",
     status: "OPEN TO INTERNSHIP / ALTERNANCE",
